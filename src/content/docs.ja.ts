@@ -59,7 +59,7 @@ export const docsJa: DocChapter[] = [
           { label: 'LAN からの接続を許可', code: '.\\KeisokuAI.exe --listen 0.0.0.0:8480\n.\\KeisokuAI.exe --install-service --listen 0.0.0.0:8480' },
           { label: 'Ubuntu systemd', code: 'sudo keisokuai --install-service\nsudo keisokuai --uninstall-service' },
         ],
-        note: '既定では 127.0.0.1 のみ受け付けます。LAN を開放する場合はファイアウォールで接続元を制限し、インターネットへ直接公開しないでください。Ubuntu のサービス実行時、データは /var/lib/keisokuai に保存されます。ライン表示には keisokuai --kiosk を使えます。',
+        note: '既定では 127.0.0.1 のみ受け付け、平文 HTTP を使います。LAN を開放する場合はファイアウォールで接続元を制限し、インターネットへ直接公開しないでください。任意の HTTPS は「任意の HTTPS / TLS」を参照してください。Ubuntu のサービス実行時、データは /var/lib/keisokuai に保存されます。ライン表示には keisokuai --kiosk を使えます。',
       },
     ],
   },
@@ -175,7 +175,7 @@ export const docsJa: DocChapter[] = [
         table: {
           headers: ['タイプ', '役割'],
           rows: [
-            ['Webhook（HTTP）', 'JSON を HTTP サーバーへ POST または PUT'],
+            ['Webhook（HTTP）', 'JSON を HTTP サーバーへ POST または PUT。任意の HMAC 署名'],
             ['MQTT', 'ブローカーへ配信。既定トピックは keisoku/{cameraId}/{targetId}/{event}'],
             ['CSV／Excel', 'ファイルへ書き込み。表計算向けに UTF-8 BOM を付けられます'],
             ['SQL', 'SQL Server、MySQL、PostgreSQL'],
@@ -187,18 +187,62 @@ export const docsJa: DocChapter[] = [
         },
         note: 'Modbus の接続元は許可 IP／CIDR で制限してください。本番前に実ネットワークで外部連携をテストしてください。サービスアカウントキーは機密情報です。',
       },
+      {
+        id: 'out-webhook-hmac',
+        title: 'Webhook の HMAC 署名',
+        paragraphs: [
+          'Webhook 出力は既存の Bearer トークンを残したまま、任意の hmacSecret を設定できます。設定すると、各リクエストに X-Keisoku-Timestamp（Unix 秒）と X-Keisoku-Signature が付きます。署名は sha256= に続き、hmacSecret を鍵として timestamp + "." + body の HMAC-SHA256 を 16 進で付けた値です。リクエストは User-Agent: Keisoku/11 も送ります。',
+          '受信側は署名の欠落や不一致を拒否し、端末時刻から大きくずれたタイムスタンプも拒否してください。hmacSecret を空にすると署名なしの送信のままです。保存後の秘密欄は *** と表示されます。',
+        ],
+        commands: [
+          {
+            label: '署名付き Webhook ヘッダー',
+            code: 'User-Agent: Keisoku/11\nAuthorization: Bearer <optional token>\nX-Keisoku-Timestamp: <unix seconds>\nX-Keisoku-Signature: sha256=<hex HMAC>',
+          },
+        ],
+      },
     ],
   },
   {
     id: 'rest-api',
     title: 'REST API 概要',
-    summary: 'ローカル画面のアドレス、REST プッシュ、ライセンスが必要な公開 API。',
+    summary: 'ローカル画面のアドレス、サービスキー、REST プッシュ、ライセンスが必要な公開 API。',
     sections: [
       {
         id: 'api-local',
         title: 'ローカル画面',
         paragraphs: [
-          '操作画面の既定アドレスは http://127.0.0.1:8480 です。LAN から使うには --listen 0.0.0.0:8480 とファイアウォール設定が必要です。クラスターは 8490/TCP を使います。',
+          '操作画面の既定アドレスは http://127.0.0.1:8480 です。任意の HTTPS を有効にしたあとは、同じホストとポートの https:// を使います。LAN から使うには --listen 0.0.0.0:8480 とファイアウォール設定が必要です。クラスターは 8490/TCP を使います。',
+        ],
+      },
+      {
+        id: 'api-service-keys',
+        title: '/api/v2 のサービス API キー',
+        paragraphs: [
+          '管理者は、/api/v2 を呼ぶ MES、ダッシュボード、VMS 連携向けにロール付きサービスキーを作成できます。キーは ksv_ で始まり、ログインアカウントと同じ viewer、operator、engineer、admin を使います。有効期限は任意です。',
+          'これらのキーは、読み取り専用 /api/public/v1 の ksk_ キーとは別物です。ksk_ では /api/v2 を呼べず、ksv_ では公開 API を呼べません。',
+          'キーは Authorization: Bearer ksv_... または X-API-Key: ksv_... で送ります。製品は SHA-256 ハッシュだけを保存します。完全なキーは作成時に一度だけ表示され、その後の一覧は先頭部分だけです。漏えいしたらすぐに失効してください。',
+        ],
+        bullets: [
+          '「システム」→「サービス API キー」で管理するか、GET/POST /api/v2/service-keys と DELETE /api/v2/service-keys/{id} を使います。',
+          'POST の本文は label、role、任意の description と expiresAt です。201 応答の key は一度だけ含まれます。',
+          'GET は id、label、role、prefix、時刻、失効かどうかを返し、完全なキーやハッシュは返しません。',
+        ],
+        commands: [
+          {
+            label: 'サービスキーで /api/v2 を呼ぶ',
+            code: 'curl -H "Authorization: Bearer ksv_..." http://127.0.0.1:8480/api/v2/cameras\ncurl -H "X-API-Key: ksv_..." http://127.0.0.1:8480/api/v2/cameras',
+          },
+        ],
+        note: 'ksv_ キーはそのロールのパスワードとして扱ってください。スクリーンショット、チケット、ソース管理に入れないでください。',
+      },
+      {
+        id: 'api-users-session',
+        title: 'ユーザー管理とセッション延長',
+        paragraphs: [
+          '管理者は「システム」→「ユーザーアカウント」でアカウントを管理するか、GET/POST /api/v2/users、PUT /api/v2/users/{id}、POST /api/v2/users/{id}/password、DELETE /api/v2/users/{id} を使います。一覧にパスワードハッシュは含まれません。',
+          '最後の有効な管理者は無効化、降格、削除できません。管理者は自分のアカウントも削除できません。パスワード再設定はそのアカウントの他セッションをログアウトします。',
+          'ログインセッションは 12 時間有効です。GET /api/v2/auth/session が現在のセッションを返します。POST /api/v2/auth/refresh はトークンを入れ替え、12 時間をやり直します。操作員が操作を続けているあいだ、画面は自動で延長するため、12 時間ちょうどで切断されません。サービスキーではブラウザーセッションを延長できません。',
         ],
       },
       {
@@ -222,8 +266,94 @@ export const docsJa: DocChapter[] = [
         id: 'api-public',
         title: '公開 API モジュール',
         paragraphs: [
-          '公開 API は個別ライセンスのモジュール（public_api）です。アカウントと API トークンは各ホストに残り、クラスターでは同期されません。本サイトは記載のないエンドポイントを作りません。公開 API の詳細はライセンス済み製品の資料を参照してください。',
+          '公開 API は個別ライセンスのモジュール（public_api）です。すべて読み取り専用で、ksk_ キーを使います。アカウントと API トークンは各ホストに残り、クラスターでは同期されません。',
+          'GET /api/public/v1/events?since= は SQL で絞り込み、時刻の古い順に返します。limit は 1–1000、既定は 200 です。1 ページ分が埋まったときは nextAfter が付きます。次の要求で after= にその値を渡すと、1000 件を超えるイベントを落とさずに増分ポーリングできます。',
         ],
+        commands: [
+          {
+            label: '公開イベントをポーリング',
+            code: 'GET /api/public/v1/events?since=2026-12-25T00:00:00Z&limit=200\nAuthorization: Bearer ksk_...\n\nGET /api/public/v1/events?since=2026-12-25T00:00:00Z&after=<nextAfter>&limit=200\nAuthorization: Bearer ksk_...',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'https-tls',
+    title: '任意の HTTPS / TLS',
+    summary: '既定は平文 HTTP のまま、ランチャーまたはエンジンで TLS 1.2 以上を有効化。',
+    sections: [
+      {
+        id: 'tls-default',
+        title: '既定は HTTP のまま',
+        paragraphs: [
+          '平文 HTTP が既定なので、既存の導入はそのまま動きます。ブラウザーや連携先が TLS を必要とするときだけ HTTPS を有効にします。有効化後は同じ待受アドレスの https:// で画面を開きます。',
+        ],
+      },
+      {
+        id: 'tls-enable',
+        title: 'HTTPS を有効にする',
+        paragraphs: [
+          'keisokud または KeisokuAI ランチャーに -tls-cert と -tls-key を渡すか、TLS_CERT_FILE と TLS_KEY_FILE を設定します。ローカルの自己署名証明書には --tls-self-signed を使います。自己署名と証明書ファイルは同時に使えません。ファイルを指定する場合は証明書と鍵の両方が必要です。',
+          'HTTPS は TLS 1.2 以上を強制します。go2rtc は引き続き 127.0.0.1 だけで待ち受けます。ランチャーが HTTPS を終端する場合、内部エンジンはローカル HTTP のままです。',
+        ],
+        commands: [
+          {
+            label: '証明書ファイル',
+            code: '.\\KeisokuAI.exe --listen 0.0.0.0:8480 --tls-cert C:\\certs\\site.crt --tls-key C:\\certs\\site.key\nkeisokud -listen 0.0.0.0:8480 -tls-cert /etc/keisoku/site.crt -tls-key /etc/keisoku/site.key',
+          },
+          {
+            label: '環境変数',
+            code: 'TLS_CERT_FILE=/etc/keisoku/site.crt\nTLS_KEY_FILE=/etc/keisoku/site.key',
+          },
+          {
+            label: 'ローカル自己署名証明書',
+            code: '.\\KeisokuAI.exe --tls-self-signed\nkeisokud --tls-self-signed',
+          },
+        ],
+        note: '自己署名証明書はラボや閉域網向けです。証明書を信頼するまでブラウザーは警告します。秘密鍵を共有フォルダーに置かず、サポートチケットにも添付しないでください。',
+      },
+    ],
+  },
+  {
+    id: 'bseq-gating',
+    title: 'BSeq ゲーティングと縮小',
+    summary: '製品レベルの off / shadow / active ゲーティングと任意の縮小フィルター。',
+    sections: [
+      {
+        id: 'bseq-modes',
+        title: '3 つのゲーティングモード',
+        paragraphs: [
+          'Powered by BSeq™ from BreathFocus™。ROI 静止画のスマートゲーティングは、シーンが静止しているときの CPU 負荷を下げます。設定はグローバル、カメラ、カプセルの 3 層です。カメラまたはカプセルの欄が空なら上位を継承します。既定モードは off です。',
+        ],
+        table: {
+          headers: ['モード', '動作'],
+          rows: [
+            ['off（既定）', '毎フレーム通常の認識を行う'],
+            ['shadow', 'ゲーティング判断を記録するだけで、本番の推論は変えない'],
+            ['active', 'ROI が静止しているあいだ繰り返し処理を省略し、変化が戻ると通常認識に戻る'],
+          ],
+        },
+        bullets: [
+          '新しいカメラはまず shadow で始め、結果が安全だと確認してから active に切り替えます。',
+          'コンベア詰まり、液体漏れ、カウント、有無検知、LED 列など時間依存カプセルは active を使えません。',
+          '指針・アナログメーターはゲーティング有効時に shadow が既定で、遅いドリフトを先に確認できます。',
+        ],
+      },
+      {
+        id: 'bseq-api',
+        title: '設定、メトリクス、上書き',
+        paragraphs: [
+          'グローバル設定は GET/PUT /api/v2/bseq/settings で読み書きします。ライブのゲーティング指標は GET /api/v2/bseq/metrics です。カメラ単位は GET/PUT /api/v2/cameras/{cameraId}/bseq、カプセル単位は GET/PUT /api/v2/capsules/{capsuleId}/bseq で上書きします。システム、カメラ、カプセル画面にも同じ操作があります。',
+        ],
+      },
+      {
+        id: 'bseq-downscale',
+        title: '任意の縮小フィルター',
+        paragraphs: [
+          'ROI を縮小する必要がある場合は、任意の BSEQ_DOWNSCALE フィルター、または method に bilinear、area、bseq を指定した DOWNSCALE フィルターを追加します。既定は bilinear です。このページは製品オプションだけを説明します。',
+        ],
+        note: 'この文書は製品レベルの案内に留め、アルゴリズム内部は説明しません。',
       },
     ],
   },

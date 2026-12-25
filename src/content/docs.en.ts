@@ -61,7 +61,7 @@ export const docsEn: DocChapter[] = [
           { label: 'Allow LAN access', code: '.\\KeisokuAI.exe --listen 0.0.0.0:8480\n.\\KeisokuAI.exe --install-service --listen 0.0.0.0:8480' },
           { label: 'Ubuntu systemd', code: 'sudo keisokuai --install-service\nsudo keisokuai --uninstall-service' },
         ],
-        note: 'By default the product accepts only 127.0.0.1. If you open LAN access, restrict source IPs with the firewall and never expose the host directly to the internet. Ubuntu service data lives in /var/lib/keisokuai. Use keisokuai --kiosk for a full-screen line display.',
+        note: 'By default the product accepts only 127.0.0.1 and uses plain HTTP. If you open LAN access, restrict source IPs with the firewall and never expose the host directly to the internet. Optional HTTPS is described in Optional HTTPS / TLS. Ubuntu service data lives in /var/lib/keisokuai. Use keisokuai --kiosk for a full-screen line display.',
       },
     ],
   },
@@ -177,7 +177,7 @@ export const docsEn: DocChapter[] = [
         table: {
           headers: ['Type', 'Role'],
           rows: [
-            ['Webhook (HTTP)', 'POST or PUT JSON to an HTTP server'],
+            ['Webhook (HTTP)', 'POST or PUT JSON to an HTTP server; optional HMAC signature'],
             ['MQTT', 'Publish to a broker; default topic keisoku/{cameraId}/{targetId}/{event}'],
             ['CSV / Excel', 'Write files; UTF-8 BOM is available for spreadsheet tools'],
             ['SQL', 'SQL Server, MySQL, or PostgreSQL'],
@@ -189,18 +189,62 @@ export const docsEn: DocChapter[] = [
         },
         note: 'Restrict Modbus clients with allowed source IP/CIDR. Test every external connection on the real network before production. Service-account keys are confidential.',
       },
+      {
+        id: 'out-webhook-hmac',
+        title: 'Webhook HMAC signature',
+        paragraphs: [
+          'A Webhook output can keep the existing Bearer token and also set optional hmacSecret. When the secret is set, each request includes X-Keisoku-Timestamp (Unix seconds) and X-Keisoku-Signature. The signature is sha256= followed by the hex HMAC-SHA256 of timestamp + "." + body, using hmacSecret as the key. Requests also send User-Agent: Keisoku/11.',
+          'Receivers should reject a missing or mismatched signature, and should reject timestamps that are too far from local time. Leave hmacSecret empty to keep unsigned deliveries. The stored secret is shown as *** after save.',
+        ],
+        commands: [
+          {
+            label: 'Signed webhook headers',
+            code: 'User-Agent: Keisoku/11\nAuthorization: Bearer <optional token>\nX-Keisoku-Timestamp: <unix seconds>\nX-Keisoku-Signature: sha256=<hex HMAC>',
+          },
+        ],
+      },
     ],
   },
   {
     id: 'rest-api',
     title: 'REST API Overview',
-    summary: 'Local UI address, REST ingest, and the licensed public API module.',
+    summary: 'Local UI address, service keys, REST ingest, and the licensed public API module.',
     sections: [
       {
         id: 'api-local',
         title: 'Local interface',
         paragraphs: [
-          'The operation UI listens on http://127.0.0.1:8480 by default. LAN access requires --listen 0.0.0.0:8480 and firewall rules. Cluster hosts use 8490/TCP.',
+          'The operation UI listens on http://127.0.0.1:8480 by default. After optional HTTPS is enabled, use https:// on the same host and port. LAN access requires --listen 0.0.0.0:8480 and firewall rules. Cluster hosts use 8490/TCP.',
+        ],
+      },
+      {
+        id: 'api-service-keys',
+        title: 'Service API keys for /api/v2',
+        paragraphs: [
+          'Administrators create role-scoped service keys for MES, dashboards, and VMS integrators that call /api/v2. Keys start with ksv_ and use the same roles as signed-in accounts: viewer, operator, engineer, or admin. An expiry time is optional.',
+          'These keys are distinct from the read-only /api/public/v1 keys, which start with ksk_. A ksk_ key cannot call /api/v2, and a ksv_ key cannot call the public API.',
+          'Send the key as Authorization: Bearer ksv_... or X-API-Key: ksv_.... The product stores only a SHA-256 hash. The full key is shown once at creation; afterwards the list shows the prefix only. Revoke a leaked key immediately.',
+        ],
+        bullets: [
+          'Manage keys in System Settings → Service API keys, or with GET/POST /api/v2/service-keys and DELETE /api/v2/service-keys/{id}.',
+          'POST body: label, role, optional description, optional expiresAt. The 201 response includes key once.',
+          'GET returns id, label, role, prefix, timestamps, and whether the key is revoked. It never returns the full key or the hash.',
+        ],
+        commands: [
+          {
+            label: 'Call /api/v2 with a service key',
+            code: 'curl -H "Authorization: Bearer ksv_..." http://127.0.0.1:8480/api/v2/cameras\ncurl -H "X-API-Key: ksv_..." http://127.0.0.1:8480/api/v2/cameras',
+          },
+        ],
+        note: 'Treat a ksv_ key as a password for that role. Do not put it in screenshots, tickets, or source control.',
+      },
+      {
+        id: 'api-users-session',
+        title: 'User management and session refresh',
+        paragraphs: [
+          'Administrators manage accounts from System Settings → User accounts, or with GET/POST /api/v2/users, PUT /api/v2/users/{id}, POST /api/v2/users/{id}/password, and DELETE /api/v2/users/{id}. Lists never include password hashes.',
+          'The last active administrator cannot be disabled, demoted, or deleted. An administrator cannot delete their own account. Resetting a password signs out that account’s other sessions.',
+          'A signed-in session lasts 12 hours. GET /api/v2/auth/session reports the current session. POST /api/v2/auth/refresh rotates the token and starts a new 12-hour window. The UI renews the session automatically while the operator is still active, so work is not cut off at the 12-hour mark. Service keys cannot refresh a browser session.',
         ],
       },
       {
@@ -224,8 +268,94 @@ export const docsEn: DocChapter[] = [
         id: 'api-public',
         title: 'Public API module',
         paragraphs: [
-          'The public API is a separately licensed module (public_api). Accounts and API tokens stay on each host and are not synchronized by the cluster. This site does not invent undocumented endpoints; use the licensed product documentation for the public API surface.',
+          'The public API is a separately licensed module (public_api). It is read-only and uses ksk_ keys. Accounts and API tokens stay on each host and are not synchronized by the cluster.',
+          'GET /api/public/v1/events?since= filters in SQL and returns events in chronological order. Use limit (1–1000, default 200). When a full page is returned, the response includes nextAfter. Pass that value as after= on the next request so incremental polling does not drop events past 1000 rows.',
         ],
+        commands: [
+          {
+            label: 'Poll public events',
+            code: 'GET /api/public/v1/events?since=2026-12-25T00:00:00Z&limit=200\nAuthorization: Bearer ksk_...\n\nGET /api/public/v1/events?since=2026-12-25T00:00:00Z&after=<nextAfter>&limit=200\nAuthorization: Bearer ksk_...',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'https-tls',
+    title: 'Optional HTTPS / TLS',
+    summary: 'Keep plain HTTP by default, or enable TLS 1.2+ on the launcher or engine.',
+    sections: [
+      {
+        id: 'tls-default',
+        title: 'Default remains HTTP',
+        paragraphs: [
+          'Plain HTTP remains the default so existing installs keep working. Enable HTTPS only when browsers or integrators must use TLS. After HTTPS is on, open the UI with https:// and the same listen address.',
+        ],
+      },
+      {
+        id: 'tls-enable',
+        title: 'Enable HTTPS',
+        paragraphs: [
+          'Pass a certificate and key to keisokud or the KeisokuAI launcher with -tls-cert and -tls-key, or set TLS_CERT_FILE and TLS_KEY_FILE. For a local self-signed certificate, use --tls-self-signed. Do not combine self-signed mode with certificate files. Both certificate and key are required when you supply files.',
+          'HTTPS enforces TLS 1.2 or newer. go2rtc stays strictly on 127.0.0.1. When the launcher terminates HTTPS, the internal engine continues to use local HTTP.',
+        ],
+        commands: [
+          {
+            label: 'Certificate files',
+            code: '.\\KeisokuAI.exe --listen 0.0.0.0:8480 --tls-cert C:\\certs\\site.crt --tls-key C:\\certs\\site.key\nkeisokud -listen 0.0.0.0:8480 -tls-cert /etc/keisoku/site.crt -tls-key /etc/keisoku/site.key',
+          },
+          {
+            label: 'Environment variables',
+            code: 'TLS_CERT_FILE=/etc/keisoku/site.crt\nTLS_KEY_FILE=/etc/keisoku/site.key',
+          },
+          {
+            label: 'Local self-signed certificate',
+            code: '.\\KeisokuAI.exe --tls-self-signed\nkeisokud --tls-self-signed',
+          },
+        ],
+        note: 'A self-signed certificate is for lab or closed networks. Browsers will warn until the certificate is trusted. Keep private keys off shared folders and never attach them to support tickets.',
+      },
+    ],
+  },
+  {
+    id: 'bseq-gating',
+    title: 'BSeq Gating & Downscale',
+    summary: 'Product-level off / shadow / active gating and optional downscale filters.',
+    sections: [
+      {
+        id: 'bseq-modes',
+        title: 'Three gating modes',
+        paragraphs: [
+          'Powered by BSeq™ from BreathFocus™. ROI static-frame smart gating can reduce CPU load when a scene stays still. Settings exist at three levels: global, camera, and capsule. Empty camera or capsule fields inherit the parent. The default mode is off.',
+        ],
+        table: {
+          headers: ['Mode', 'Behavior'],
+          rows: [
+            ['off (default)', 'Normal recognition on every frame'],
+            ['shadow', 'Record gating decisions without changing production inference'],
+            ['active', 'Skip repeat work while the ROI stays still; resume full recognition when the scene changes'],
+          ],
+        },
+        bullets: [
+          'Start a new camera in shadow, then switch to active only after the shadow results look safe.',
+          'Time-dependent capsules such as conveyor jam, liquid spill, counting, presence, and LED sequence cannot use active.',
+          'Pointer and analog gauges default to shadow when gating is enabled, so slow drift can be checked first.',
+        ],
+      },
+      {
+        id: 'bseq-api',
+        title: 'Settings, metrics, and overrides',
+        paragraphs: [
+          'Read or update global settings with GET/PUT /api/v2/bseq/settings. Read live gating metrics with GET /api/v2/bseq/metrics. Override one camera with GET/PUT /api/v2/cameras/{cameraId}/bseq, or one capsule with GET/PUT /api/v2/capsules/{capsuleId}/bseq. The System, camera, and capsule screens expose the same controls.',
+        ],
+      },
+      {
+        id: 'bseq-downscale',
+        title: 'Optional downscale filters',
+        paragraphs: [
+          'When an ROI must be scaled down, add the optional BSEQ_DOWNSCALE filter, or the DOWNSCALE filter with method bilinear, area, or bseq. bilinear is the default. This page describes product options only.',
+        ],
+        note: 'This documentation stays at the product level and does not describe algorithm internals.',
       },
     ],
   },

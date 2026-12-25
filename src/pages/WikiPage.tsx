@@ -17,7 +17,15 @@ export function WikiPage() {
     return articles.filter((article) => {
       if (category !== 'all' && article.category !== category) return false
       if (!q) return true
-      const hay = [article.title, article.summary, ...article.paragraphs, ...(article.bullets ?? [])].join(' ').toLowerCase()
+      const hay = [
+        article.title,
+        article.summary,
+        ...article.paragraphs,
+        ...(article.bullets ?? []),
+        ...(article.commands ?? []).flatMap((command) => [command.label, command.code]),
+      ]
+        .join(' ')
+        .toLowerCase()
       return hay.includes(q)
     })
   }, [articles, category, query])

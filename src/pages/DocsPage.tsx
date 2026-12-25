@@ -21,6 +21,9 @@ export function DocsPage() {
           section.title,
           ...(section.paragraphs ?? []),
           ...(section.bullets ?? []),
+          ...(section.commands ?? []).flatMap((command) => [command.label, command.code]),
+          ...(section.table?.headers ?? []),
+          ...(section.table?.rows.flat() ?? []),
           section.note ?? '',
         ]),
       ]
