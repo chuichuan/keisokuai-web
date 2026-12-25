@@ -17,7 +17,7 @@ export type DocChapter = {
   sections: DocSection[]
 }
 
-export type WikiCategory = 'camera' | 'capsule' | 'bseq' | 'cluster' | 'troubleshoot'
+export type WikiCategory = 'camera' | 'capsule' | 'bseq' | 'cluster' | 'integrate' | 'troubleshoot'
 
 export type WikiArticle = {
   id: string

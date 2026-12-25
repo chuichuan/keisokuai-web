@@ -59,7 +59,7 @@ export const docsZh: DocChapter[] = [
           { label: '開放區域網路', code: '.\\KeisokuAI.exe --listen 0.0.0.0:8480\n.\\KeisokuAI.exe --install-service --listen 0.0.0.0:8480' },
           { label: 'Ubuntu systemd', code: 'sudo keisokuai --install-service\nsudo keisokuai --uninstall-service' },
         ],
-        note: '產品預設只接受 127.0.0.1。若開放區域網路，請以防火牆限制來源 IP，不要直接暴露在網際網路上。Ubuntu 以服務執行時資料在 /var/lib/keisokuai。產線螢幕可用 keisokuai --kiosk 全螢幕顯示。',
+        note: '產品預設只接受 127.0.0.1，並使用純 HTTP。若開放區域網路，請以防火牆限制來源 IP，不要直接暴露在網際網路上。可選 HTTPS 見「可選 HTTPS／TLS」。Ubuntu 以服務執行時資料在 /var/lib/keisokuai。產線螢幕可用 keisokuai --kiosk 全螢幕顯示。',
       },
     ],
   },
@@ -175,7 +175,7 @@ export const docsZh: DocChapter[] = [
         table: {
           headers: ['類型', '用途'],
           rows: [
-            ['Webhook（HTTP）', '以 POST 或 PUT 把 JSON 送到 HTTP 伺服器'],
+            ['Webhook（HTTP）', '以 POST 或 PUT 把 JSON 送到 HTTP 伺服器；可選 HMAC 簽章'],
             ['MQTT', '發布到 Broker；預設主題 keisoku/{cameraId}/{targetId}/{event}'],
             ['CSV／Excel', '寫入檔案；可加 UTF-8 BOM 以利試算表開啟'],
             ['SQL', 'SQL Server、MySQL 或 PostgreSQL'],
@@ -187,18 +187,62 @@ export const docsZh: DocChapter[] = [
         },
         note: '請以允許的來源 IP／CIDR 限制 Modbus 用戶端。正式使用前請在實際網路測試外部連線。服務帳戶金鑰屬於機密資料。',
       },
+      {
+        id: 'out-webhook-hmac',
+        title: 'Webhook HMAC 簽章',
+        paragraphs: [
+          'Webhook 輸出可保留既有 Bearer 權杖，並另外設定可選的 hmacSecret。設定後，每次請求會帶上 X-Keisoku-Timestamp（Unix 秒）與 X-Keisoku-Signature。簽章內容為 sha256= 加上以 hmacSecret 為金鑰、對 timestamp + "." + body 計算的 HMAC-SHA256 十六進位值。請求也會送出 User-Agent: Keisoku/11。',
+          '接收端應拒絕缺少或不符的簽章，並拒絕與本機時間差距過大的時間戳。hmacSecret 留空則維持未簽章傳送。儲存後密鑰欄位顯示 ***。',
+        ],
+        commands: [
+          {
+            label: '已簽章的 Webhook 標頭',
+            code: 'User-Agent: Keisoku/11\nAuthorization: Bearer <optional token>\nX-Keisoku-Timestamp: <unix seconds>\nX-Keisoku-Signature: sha256=<hex HMAC>',
+          },
+        ],
+      },
     ],
   },
   {
     id: 'rest-api',
     title: 'REST API 概要',
-    summary: '本機操作網址、REST 推送，以及需授權的對外 API 模組。',
+    summary: '本機操作網址、服務金鑰、REST 推送，以及需授權的對外 API 模組。',
     sections: [
       {
         id: 'api-local',
         title: '本機介面',
         paragraphs: [
-          '操作畫面預設位於 http://127.0.0.1:8480。區域網路存取需要 --listen 0.0.0.0:8480 與防火牆規則。叢集主機使用 8490/TCP。',
+          '操作畫面預設位於 http://127.0.0.1:8480。啟用可選 HTTPS 後，請改用同一主機與連接埠的 https://。區域網路存取需要 --listen 0.0.0.0:8480 與防火牆規則。叢集主機使用 8490/TCP。',
+        ],
+      },
+      {
+        id: 'api-service-keys',
+        title: '/api/v2 服務 API 金鑰',
+        paragraphs: [
+          '管理員可為呼叫 /api/v2 的 MES、看板與 VMS 整合端建立角色金鑰。金鑰以 ksv_ 開頭，角色與登入帳號相同：viewer、operator、engineer 或 admin。到期時間可選。',
+          '這些金鑰與唯讀 /api/public/v1 金鑰不同，後者以 ksk_ 開頭。ksk_ 不能呼叫 /api/v2，ksv_ 也不能呼叫對外 API。',
+          '請以 Authorization: Bearer ksv_... 或 X-API-Key: ksv_... 傳送。產品只保存 SHA-256 雜湊。完整金鑰只在建立時顯示一次，之後清單只顯示開頭碼。金鑰外洩時請立即撤銷。',
+        ],
+        bullets: [
+          '可在「系統管理」→「服務 API 金鑰」管理，或使用 GET/POST /api/v2/service-keys 與 DELETE /api/v2/service-keys/{id}。',
+          'POST 內容包含 label、role，以及可選的 description、expiresAt。201 回應只此一次包含 key。',
+          'GET 回傳 id、label、role、prefix、時間與是否撤銷，不會回傳完整金鑰或雜湊。',
+        ],
+        commands: [
+          {
+            label: '以服務金鑰呼叫 /api/v2',
+            code: 'curl -H "Authorization: Bearer ksv_..." http://127.0.0.1:8480/api/v2/cameras\ncurl -H "X-API-Key: ksv_..." http://127.0.0.1:8480/api/v2/cameras',
+          },
+        ],
+        note: '請把 ksv_ 金鑰當成該角色的密碼。不要放進截圖、工單或原始碼。',
+      },
+      {
+        id: 'api-users-session',
+        title: '使用者管理與工作階段延長',
+        paragraphs: [
+          '管理員可在「系統管理」→「使用者帳號」管理帳號，或使用 GET/POST /api/v2/users、PUT /api/v2/users/{id}、POST /api/v2/users/{id}/password、DELETE /api/v2/users/{id}。清單不含密碼雜湊。',
+          '最後一位啟用中的管理員不可停用、降級或刪除。管理員也不能刪除自己的帳號。重設密碼會登出該帳號的其他工作階段。',
+          '登入工作階段有效 12 小時。GET /api/v2/auth/session 回報目前工作階段。POST /api/v2/auth/refresh 會輪替權杖並重新計算 12 小時。操作人員仍在操作時，畫面會自動延長，避免在 12 小時整點被登出。服務金鑰不能延長瀏覽器工作階段。',
         ],
       },
       {
@@ -222,8 +266,94 @@ export const docsZh: DocChapter[] = [
         id: 'api-public',
         title: '對外 API 模組',
         paragraphs: [
-          '對外 API 是個別授權模組（public_api）。帳號與 API 權杖保存在各主機，叢集不會同步。本站不臆造未記載的端點；對外 API 的完整介面請以已授權產品文件為準。',
+          '對外 API 是個別授權模組（public_api），全部唯讀，並使用 ksk_ 金鑰。帳號與 API 權杖保存在各主機，叢集不會同步。',
+          'GET /api/public/v1/events?since= 在 SQL 過濾，並依時間由舊到新回傳。limit 為 1–1000，預設 200。回傳滿一頁時會附 nextAfter。下一次請帶 after= 該值，增量輪詢才不會漏掉超過 1000 筆的事件。',
         ],
+        commands: [
+          {
+            label: '輪詢對外事件',
+            code: 'GET /api/public/v1/events?since=2026-12-25T00:00:00Z&limit=200\nAuthorization: Bearer ksk_...\n\nGET /api/public/v1/events?since=2026-12-25T00:00:00Z&after=<nextAfter>&limit=200\nAuthorization: Bearer ksk_...',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'https-tls',
+    title: '可選 HTTPS／TLS',
+    summary: '預設維持純 HTTP，或在啟動器與引擎啟用 TLS 1.2 以上。',
+    sections: [
+      {
+        id: 'tls-default',
+        title: '預設仍為 HTTP',
+        paragraphs: [
+          '純 HTTP 仍是預設，既有安裝不必改啟動方式。只有瀏覽器或整合端必須使用 TLS 時才啟用 HTTPS。啟用後請以 https:// 與相同監聽位址開啟畫面。',
+        ],
+      },
+      {
+        id: 'tls-enable',
+        title: '啟用 HTTPS',
+        paragraphs: [
+          '對 keisokud 或 KeisokuAI 啟動器傳入 -tls-cert 與 -tls-key，或設定 TLS_CERT_FILE 與 TLS_KEY_FILE。本機自簽憑證請用 --tls-self-signed。自簽模式不可與憑證檔同時使用。提供檔案時憑證與私鑰都必須設定。',
+          'HTTPS 強制 TLS 1.2 以上。go2rtc 仍只聽 127.0.0.1。啟動器對外提供 HTTPS 時，內部引擎仍走本機 HTTP。',
+        ],
+        commands: [
+          {
+            label: '憑證檔',
+            code: '.\\KeisokuAI.exe --listen 0.0.0.0:8480 --tls-cert C:\\certs\\site.crt --tls-key C:\\certs\\site.key\nkeisokud -listen 0.0.0.0:8480 -tls-cert /etc/keisoku/site.crt -tls-key /etc/keisoku/site.key',
+          },
+          {
+            label: '環境變數',
+            code: 'TLS_CERT_FILE=/etc/keisoku/site.crt\nTLS_KEY_FILE=/etc/keisoku/site.key',
+          },
+          {
+            label: '本機自簽憑證',
+            code: '.\\KeisokuAI.exe --tls-self-signed\nkeisokud --tls-self-signed',
+          },
+        ],
+        note: '自簽憑證適合實驗室或封閉網路。瀏覽器在信任該憑證前會顯示警告。私鑰不要放在共用資料夾，也不要附在支援單。',
+      },
+    ],
+  },
+  {
+    id: 'bseq-gating',
+    title: 'BSeq 閘控與縮小',
+    summary: '產品層級的 off／shadow／active 閘控，以及可選縮小濾鏡。',
+    sections: [
+      {
+        id: 'bseq-modes',
+        title: '三種閘控模式',
+        paragraphs: [
+          'Powered by BSeq™ from BreathFocus™。ROI 靜態畫面智慧閘控可在場景靜止時降低 CPU 負載。設定分三層：全域、攝影機、膠囊。攝影機或膠囊欄位空白時沿用上層。預設模式為 off。',
+        ],
+        table: {
+          headers: ['模式', '行為'],
+          rows: [
+            ['off（預設）', '每一張畫面都做一般辨識'],
+            ['shadow', '只記錄閘控判斷，不改變正式推論'],
+            ['active', 'ROI 維持靜止時略過重複運算；畫面恢復變化後恢復完整辨識'],
+          ],
+        },
+        bullets: [
+          '新攝影機先用 shadow，確認結果安全後再切到 active。',
+          '輸送帶卡料、地面洩漏、計數、有無物件、LED 序列等時間相依膠囊不能使用 active。',
+          '指針與類比儀表在啟用閘控時預設 shadow，以便先確認慢速漂移。',
+        ],
+      },
+      {
+        id: 'bseq-api',
+        title: '設定、指標與覆寫',
+        paragraphs: [
+          '以 GET/PUT /api/v2/bseq/settings 讀寫全域設定。以 GET /api/v2/bseq/metrics 讀取即時閘控指標。單一攝影機用 GET/PUT /api/v2/cameras/{cameraId}/bseq 覆寫，單一膠囊用 GET/PUT /api/v2/capsules/{capsuleId}/bseq。系統、攝影機與膠囊畫面提供相同控制。',
+        ],
+      },
+      {
+        id: 'bseq-downscale',
+        title: '可選縮小濾鏡',
+        paragraphs: [
+          'ROI 必須縮小時，可加入可選的 BSEQ_DOWNSCALE 濾鏡，或使用 DOWNSCALE 濾鏡並選擇 bilinear、area 或 bseq。預設為 bilinear。本頁只說明產品選項。',
+        ],
+        note: '本文件維持產品層級說明，不含演算法內部。',
       },
     ],
   },

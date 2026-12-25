@@ -133,7 +133,7 @@ export const messages: Record<SiteLanguage, Messages> = {
       checklistTitle: '診斷檢查清單',
       secretsTitle: '請勿上傳機密資料',
       secrets: [
-        '請勿上傳 license.key、.klic 授權檔、私鑰、服務帳戶 JSON 或任何密碼。',
+        '請勿上傳 license.key、.klic 授權檔、私鑰、服務帳戶 JSON、ksv_／ksk_ 金鑰或任何密碼。',
         '請勿傳送 data 資料夾中除 engine.log 以外的檔案。',
         '攝影機帳密請只放在產品欄位中，不要寫進網址或 Issue。',
       ],
@@ -223,7 +223,7 @@ export const messages: Record<SiteLanguage, Messages> = {
       checklistTitle: 'Diagnostic checklist',
       secretsTitle: 'Do not upload secrets',
       secrets: [
-        'Never upload license.key, a .klic license file, private keys, service-account JSON, or any password.',
+        'Never upload license.key, a .klic license file, private keys, service-account JSON, ksv_ / ksk_ keys, or any password.',
         'Do not send files from the data folder other than engine.log.',
         'Keep camera credentials in the product fields, not in URLs or issues.',
       ],
@@ -313,7 +313,7 @@ export const messages: Record<SiteLanguage, Messages> = {
       checklistTitle: '診断チェックリスト',
       secretsTitle: '機密情報をアップロードしない',
       secrets: [
-        'license.key、.klic ライセンスファイル、秘密鍵、サービスアカウント JSON、パスワードは送らないでください。',
+        'license.key、.klic ライセンスファイル、秘密鍵、サービスアカウント JSON、ksv_／ksk_ キー、パスワードは送らないでください。',
         'data フォルダーからは engine.log 以外のファイルを送らないでください。',
         'カメラの認証情報は製品の入力欄に入れ、URL や Issue には書かないでください。',
       ],
