@@ -12,6 +12,11 @@ export const siteConfig = {
   githubReleasesApi: 'https://api.github.com/repos/chuichuan/keisokuai-web/releases',
   pagesUrl: 'https://chuichuan.github.io/keisokuai-web/',
   bseqCredit: 'Powered by BSeq™ from BreathFocus™',
+  salesDecks: [
+    { lang: 'zh-TW', file: 'downloads/KeisokuAI_Sales_Deck_zh-TW.pdf' },
+    { lang: 'en', file: 'downloads/KeisokuAI_Sales_Deck_EN.pdf' },
+    { lang: 'ja', file: 'downloads/KeisokuAI_Sales_Deck_JA.pdf' },
+  ] as const,
 }
 
 export type SiteLanguage = (typeof siteConfig.languages)[number]

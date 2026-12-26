@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { CodeBlock } from '../components/CodeBlock'
 import { siteConfig } from '../config/site'
 import { useLanguage } from '../i18n/LanguageContext'
+import { publicAssetUrl } from '../lib/assets'
 import { classifyAsset, pickLatestRelease, type GithubRelease } from '../lib/releases'
 
 const WIN_HASH = 'Get-FileHash .\\KeisokuAI_Setup.exe -Algorithm SHA256'
@@ -39,6 +40,11 @@ export function DownloadPage() {
   }, [])
 
   const latest = pickLatestRelease(releases)
+  const salesLabels = {
+    'zh-TW': t.dl.salesZh,
+    en: t.dl.salesEn,
+    ja: t.dl.salesJa,
+  } as const
 
   const requirements =
     lang === 'zh-TW'
@@ -66,6 +72,27 @@ export function DownloadPage() {
     <div className="page">
       <h1>{t.dl.title}</h1>
       <p className="lead">{t.dl.lead}</p>
+
+      <section className="section sales-decks">
+        <h2>{t.dl.salesTitle}</h2>
+        <p className="muted">{t.dl.salesLead}</p>
+        <div className="card-grid">
+          {siteConfig.salesDecks.map((deck) => {
+            const href = publicAssetUrl(deck.file)
+            const filename = deck.file.split('/').pop() ?? deck.file
+            const current = deck.lang === lang
+            return (
+              <article key={deck.file} className={current ? 'card deck-card current' : 'card deck-card'}>
+                <h3>{salesLabels[deck.lang]}</h3>
+                <p className="muted">{t.dl.salesMeta}</p>
+                <a className="btn primary" href={href} download={filename}>
+                  {t.dl.salesDownload}
+                </a>
+              </article>
+            )
+          })}
+        </div>
+      </section>
 
       {status === 'loading' ? <p className="muted">{t.dl.loading}</p> : null}
 
