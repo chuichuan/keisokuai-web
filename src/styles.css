@@ -141,7 +141,8 @@ h1 { font-size: clamp(32px, 5vw, 52px); margin: 8px 0 12px; }
 .table-wrap { overflow-x: auto; margin: 14px 0; }
 table { width: 100%; border-collapse: collapse; }
 th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 10px 8px; vertical-align: top; }
-.docs-layout { display: grid; grid-template-columns: 280px 1fr; gap: 24px; }
+.docs-layout { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 24px; }
+.sidebar, .doc-article { min-width: 0; }
 .sidebar { position: sticky; top: 84px; align-self: start; }
 .side-link {
   display: block;
@@ -177,7 +178,10 @@ th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 10px 8
   padding: 14px;
   overflow-x: auto;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
+td, th { overflow-wrap: anywhere; }
 .copy-btn { padding: 4px 8px; cursor: pointer; }
 .note { color: #f4e2b3; border-color: rgba(240, 180, 41, 0.35); }
 .warn-box { border-color: rgba(255, 107, 122, 0.4); }
@@ -208,6 +212,6 @@ th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 10px 8
     min-width: 220px;
   }
   .nav.open { display: flex; }
-  .docs-layout { grid-template-columns: 1fr; }
+  .docs-layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; }
 }

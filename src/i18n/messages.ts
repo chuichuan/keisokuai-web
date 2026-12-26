@@ -19,6 +19,7 @@ export type Messages = {
     lead: string
     ctaDocs: string
     ctaDl: string
+    pills: string[]
     positioningTitle: string
     positioning: string[]
     highlightsTitle: string
@@ -96,6 +97,7 @@ export const messages: Record<SiteLanguage, Messages> = {
       lead: '在 Windows 11 與 Linux 工業電腦上，以模組膠囊核心讀取儀表、燈號、條碼、黃金樣品異常與現場狀態，並把結果送到 PLC、MQTT、REST 與 VMS。工廠防火牆預設只需開放 1 個 TCP 埠。',
       ctaDocs: '閱讀說明書',
       ctaDl: '前往下載',
+      pills: ['Go + OpenVINO', 'Windows 11 與 Linux', '1 個 TCP 埠', '22 顆即時膠囊', '30 天試用'],
       positioningTitle: '產品定位',
       positioning: [
         'KeisokuAI V12（12.0.0）是工業視覺 AI 平台：純 Go 後端、React／TypeScript 前端，推論使用 OpenVINO。相依套件僅使用可商用授權，不含 GPL／AGPL。',
@@ -222,6 +224,7 @@ export const messages: Record<SiteLanguage, Messages> = {
       lead: 'Read gauges, lamps, barcodes, golden-sample anomalies, and line state on Windows 11 and Linux industrial PCs, then send results to PLC, MQTT, REST, and VMS. Factory firewalls need only 1 TCP port open by default.',
       ctaDocs: 'Read the docs',
       ctaDl: 'Go to downloads',
+      pills: ['Go + OpenVINO', 'Windows 11 & Linux', '1 TCP port', '22 live capsules', '30-day trial'],
       positioningTitle: 'Positioning',
       positioning: [
         'KeisokuAI V12 (12.0.0) is an industrial vision AI platform with a pure Go backend, a React/TypeScript frontend, and OpenVINO inference. Dependencies use commercial-safe licenses only, with no GPL/AGPL.',
@@ -348,6 +351,7 @@ export const messages: Record<SiteLanguage, Messages> = {
       lead: 'Windows 11 と Linux の産業用 PC で、メーター、表示灯、バーコード、良品見本の異常、現場状態を読み取り、PLC、MQTT、REST、VMS へ送ります。工場ファイアウォールは既定で TCP ポートを 1 つだけ開ければ足ります。',
       ctaDocs: '説明書を読む',
       ctaDl: 'ダウンロードへ',
+      pills: ['Go + OpenVINO', 'Windows 11 と Linux', 'TCP ポート 1 つ', 'ライブカプセル 22', '30 日間の試用'],
       positioningTitle: '製品の位置づけ',
       positioning: [
         'KeisokuAI V12（12.0.0）は、純 Go バックエンド、React／TypeScript フロントエンド、OpenVINO 推論の産業用画像認識 AI プラットフォームです。依存関係は商用利用可能なライセンスのみで、GPL／AGPL は含みません。',

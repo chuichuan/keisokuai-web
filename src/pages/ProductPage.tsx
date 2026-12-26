@@ -21,11 +21,9 @@ export function ProductPage() {
           </Link>
         </div>
         <ul className="hero-pills">
-          <li>Go + OpenVINO</li>
-          <li>Windows 11 & Linux</li>
-          <li>1 TCP port</li>
-          <li>22 live capsules</li>
-          <li>30-day trial</li>
+          {t.product.pills.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
         </ul>
       </section>
 
