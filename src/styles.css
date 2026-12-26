@@ -153,6 +153,10 @@ th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 10px 8
 }
 .side-link.active, .side-link:hover { color: var(--text); background: rgba(74, 163, 255, 0.1); }
 .doc-article h2 { margin-top: 0; }
+.doc-article p, .doc-article li, .doc-article td, .prose p, .card p, .lead {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 .doc-section { margin: 28px 0; }
 .toc ul { margin: 8px 0 0; padding-left: 18px; }
 .toc-link {
