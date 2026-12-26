@@ -8,10 +8,10 @@ export const docsEn: DocChapter[] = [
     sections: [
       {
         id: 'qs-overview',
-        title: 'What V11 does',
+        title: 'What V12 does',
         paragraphs: [
-          'KeisokuAI V11 reads gauges, displays, labels, lamps, switches, and line conditions from RTSP, ONVIF, USB, image, or video sources. Rules can combine readings with external values to decide PASS or FAIL, then send results to PLC, MQTT, REST, databases, or VMS.',
-          'After sign-in you land on Home. Features are grouped into Operate, Sources & analysis, Integrations, Records, and System. Every feature is at most two clicks away.',
+          'KeisokuAI V12 (12.0.0) reads gauges, displays, labels, lamps, switches, golden-sample anomalies, and line conditions from RTSP, ONVIF, USB, image, or video sources. Rules can combine readings with external values to decide PASS or FAIL, then send results to PLC, MQTT, REST, databases, or VMS.',
+          'After sign-in you land on the Flat Tile Dashboard. Top navigation has four tabs: Dashboard, Workspace, Alarms, and System. Advanced Settings stay collapsed until you need cluster or low-level options. Older page URLs still work.',
         ],
       },
       {
@@ -20,8 +20,8 @@ export const docsEn: DocChapter[] = [
         bullets: [
           'Install the product and open data\\initial_admin_password.txt for the initial admin password.',
           'Sign in as admin, then change the password. The password file is deleted after the change.',
-          'Open Sources / Inputs, add an RTSP, USB, image, folder, or video source, and confirm the status is running.',
-          'Open Workspace, draw a tight ROI, add a capsule, save, and check the reading, confidence, and quality.',
+          'Use the 3-Step Quick Setup Wizard, or add an RTSP, USB, image, folder, or video source and confirm the status is running.',
+          'Draw a tight ROI, pick a template or capsule, save, and check the reading, confidence, and quality. The Slide-Over Settings Drawer can edit a tile without leaving the Dashboard.',
           'If you need PASS/FAIL or a PLC write, create a rule and an output, then test the output before production use.',
         ],
         note: 'The product is not a safety device. Do not use readings or PASS/FAIL as the sole basis for emergency stops or other safety controls.',
@@ -30,27 +30,31 @@ export const docsEn: DocChapter[] = [
   },
   {
     id: 'install',
-    title: 'Windows & Ubuntu Installation',
-    summary: 'Installer, portable packages, first sign-in, and running as a service.',
+    title: 'Windows & Linux Installation',
+    summary: 'V12 installer 12.0.0, Nano Windows 11, Linux packages, first sign-in, and running as a service.',
     sections: [
       {
         id: 'install-win',
-        title: 'Windows',
+        title: 'Windows 11 and Nano Windows 11',
         paragraphs: [
-          'Run KeisokuAI_Setup.exe with an administrator account. V11 does not overwrite V10; both can be installed, but do not run them at the same time because both use port 8480 by default.',
-          'Install the Visual C++ 2015–2022 Redistributable (x64) for AI inference. Update the Intel graphics driver if you want optional Intel GPU inference. Windows 11 includes the desktop web runtime; without it, start with --browser.',
-          'Portable use: copy the entire Windows\\KeisokuAI\\ folder to a local disk and start the launcher. Avoid paths with spaces and do not place the folder on a network drive. Copy runtime\\ and models\\ with the rest of the folder.',
+          'Run KeisokuAI_Setup.exe with an administrator account. The V12 installer version is 12.0.0 and the default folder is C:\\KeisokuAIV12. Setup stays offline. The package already includes the VC++ runtime DLLs, so the target PC does not download them.',
+          'The same package is built for stripped Nano Windows 11 images. Camera lists use native SetupAPI enumeration. If no browser is registered, the launcher keeps the engine running and prints the local URL, for example http://127.0.0.1:8480. USB capture needs the optional Media Feature Pack; RTSP, HTTP, video files, recognition, and the API do not.',
+          'Before go-live, run keisokud --check-env or KeisokuAI.exe --check-env. Add --json for a machine-readable report. Results are also written to data\\logs\\check-env.txt. Official Nano Windows 11 DLL audit reports 0 missing and 0 banned imports.',
+          'Portable use: copy the whole release folder to a local disk and start the launcher. Paths may contain spaces, brackets, or non-ASCII characters. Copy runtime\\ and models\\ with the rest of the folder.',
+        ],
+        commands: [
+          { label: 'Environment check', code: 'runtime\\keisokud.exe --check-env\nruntime\\keisokud.exe --check-env --json\nKeisokuAI.exe --check-env' },
         ],
       },
       {
         id: 'install-ubuntu',
-        title: 'Ubuntu 24.04',
+        title: 'Linux packages',
         commands: [
           { label: 'Install the .deb package', code: 'sudo apt install ./keisokuai_<version>_amd64.deb\nkeisokuai' },
           { label: 'USB camera permission', code: 'sudo usermod -aG video $USER' },
         ],
         paragraphs: [
-          'Portable use: extract KeisokuAI-<version>-linux-x64.tar.gz and run ./keisokuai in the folder. Sign in again after adding the user to the video group.',
+          'Linux ships a .deb package and a KeisokuAI-<version>-linux-x64.tar.gz archive. Extract the tarball and run ./keisokuai in the folder. Sign in again after adding the user to the video group.',
         ],
       },
       {
@@ -59,9 +63,109 @@ export const docsEn: DocChapter[] = [
         commands: [
           { label: 'Windows service', code: '.\\KeisokuAI.exe --install-service\n.\\KeisokuAI.exe --uninstall-service' },
           { label: 'Allow LAN access', code: '.\\KeisokuAI.exe --listen 0.0.0.0:8480\n.\\KeisokuAI.exe --install-service --listen 0.0.0.0:8480' },
-          { label: 'Ubuntu systemd', code: 'sudo keisokuai --install-service\nsudo keisokuai --uninstall-service' },
+          { label: 'Linux systemd', code: 'sudo keisokuai --install-service\nsudo keisokuai --uninstall-service' },
         ],
-        note: 'By default the product accepts only 127.0.0.1 and uses plain HTTP. If you open LAN access, restrict source IPs with the firewall and never expose the host directly to the internet. Optional HTTPS is described in Optional HTTPS / TLS. Ubuntu service data lives in /var/lib/keisokuai. Use keisokuai --kiosk for a full-screen line display.',
+        note: 'By default the product accepts only 127.0.0.1 and uses plain HTTP. If you open LAN access, restrict source IPs with the firewall and never expose the host directly to the internet. Optional HTTPS is described in Optional HTTPS / TLS. Linux service data lives in /var/lib/keisokuai. Use keisokuai --kiosk for a full-screen line display.',
+      },
+    ],
+  },
+  {
+    id: 'v12-kernel',
+    title: 'Modular Capsule Kernel',
+    summary: '22 live module capsules, pause/resume/reload, UI isolation, and the Module Console.',
+    sections: [
+      {
+        id: 'kernel-lifecycle',
+        title: 'Independent module lifecycle',
+        paragraphs: [
+          'V12 starts the engine through a supervisor. Twenty-two live module capsules cover store, license, OCR, ingest, BSeq, inference, rules, outputs, cluster, API, HTTP, golden-sample anomaly, and the other runtime modules. Non-critical capsules can pause, resume, or reload without stopping camera ingest or inference. Core capsules such as store, HTTP, and license stay protected.',
+          'Each UI capsule has its own error boundary. If one screen fails, the rest of the console keeps working and shows a retry card for that capsule only.',
+        ],
+        bullets: [
+          'GET /api/v2/system/capsules and GET /api/v2/kernel/modules report health, dependencies, and telemetry after sign-in.',
+          'Engineers can reload a capsule. Administrators can pause or resume capsules that allow it.',
+          'Pausing outputs keeps camera ingest and inference running; new events wait in the offline buffer.',
+        ],
+      },
+      {
+        id: 'kernel-console',
+        title: '3-language Module Console',
+        paragraphs: [
+          'Open System → Module Console to see live health, paused state, dependencies, recent transitions, and telemetry. The console is available in Traditional Chinese, English, and Japanese.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'single-port',
+    title: 'Single-Port Unified Architecture',
+    summary: 'One TCP port for the UI, APIs, events, and same-origin live video.',
+    sections: [
+      {
+        id: 'port-one',
+        title: 'One factory firewall port',
+        paragraphs: [
+          'Factory firewalls need only 1 TCP port open by default: the main service port, usually 8480. The Web UI, internal /api/v2 API, external /api/public/v1 API, real-time events, and same-origin live video all use that HTTP or HTTPS port.',
+          'Live video is proxied on the same origin: WebSocket MSE first, then fMP4, then MJPEG. The browser never talks to go2rtc. Internal go2rtc stays strictly bound to 127.0.0.1.',
+        ],
+        table: {
+          headers: ['Use', 'Path'],
+          rows: [
+            ['Operator UI', '/'],
+            ['Signed-in management API', '/api/v2/*'],
+            ['Read-only public API', '/api/public/v1/*'],
+            ['Live readings', 'WebSocket /api/v2/live/ws'],
+            ['Live video', '/api/v2/stream/{cameraId}/ws, /mp4, /mjpeg'],
+          ],
+        },
+        note: 'A dedicated public API listen address can stay filled for older integrations. Leave it empty for single-port mode. Cluster hosts still open 8490/TCP between themselves.',
+      },
+    ],
+  },
+  {
+    id: 'dashboard-setup',
+    title: 'Flat Tile Dashboard & Quick Setup',
+    summary: 'Glanceable camera tiles, a settings drawer, four-tab navigation, and a 3-step wizard.',
+    sections: [
+      {
+        id: 'dash-tiles',
+        title: 'Flat Tile Dashboard',
+        paragraphs: [
+          'The Dashboard shows every camera as a flat tile with the live picture, latest reading, OK/NG, anomaly heatmap badge, and BSeq load-savings %. Click a tile to open the Slide-Over Settings Drawer and edit without nested menus.',
+        ],
+      },
+      {
+        id: 'dash-wizard',
+        title: '3-Step Quick Setup Wizard',
+        bullets: [
+          'Step 1: pick a camera, a detected USB camera, or an RTSP / video URL.',
+          'Step 2: draw the ROI and choose one of five industrial templates: Pressure Gauge, Digital Temp Meter, Tower Light, Liquid Level, or Production Line Anomaly.',
+          'Step 3: run a live test read. After setup you can start one-click BSeq noise calibration.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'anomaly-capsule',
+    title: 'ANOMALY Golden-Sample Capsule',
+    summary: 'Learn from normal samples, retrain after false alarms, and watch trend anomalies.',
+    sections: [
+      {
+        id: 'anomaly-learn',
+        title: 'Learn from normal samples',
+        paragraphs: [
+          'The ANOMALY vision capsule learns from 5–30 normal ROI samples. With no external model it uses the built-in zero-dependency bseq-patch engine. If models/anomaly_backbone.onnx or .xml is present, it upgrades to the OpenVINO feature backbone and falls back to bseq-patch if that model cannot load.',
+          'Verified 12-sample synthetic benchmark: 121 ms training, 1.9–2.8 ms inference, and 64/64 = 100% on oil stain, foreign object, missing part, and shift. These figures are from that synthetic set, not a plant-wide accuracy claim.',
+        ],
+      },
+      {
+        id: 'anomaly-ops',
+        title: 'Retrain, compensation, and trends',
+        bullets: [
+          'One-click Mark as Normal & Retrain adds a confirmed false NG frame and retrains immediately. API: POST /api/v2/capsules/{id}/anomaly/feedback/normal.',
+          'ROI micro-shake and illumination adaptive compensation takes about 1.68 ms and reduces false alarms from small camera movement or lighting change.',
+          'Time-series trend anomaly detection watches sudden drift, a frozen or stuck value, and abnormal oscillation.',
+        ],
       },
     ],
   },
@@ -74,7 +178,7 @@ export const docsEn: DocChapter[] = [
         id: 'cam-sources',
         title: 'Add a source',
         paragraphs: [
-          'On Sources / Inputs choose RTSP, USB camera, Image, Image folder, or Video file. A source is running when its status is running and the frame count keeps rising. The trial allows 4 cameras; disabled sources still count.',
+          'Add an RTSP, USB camera, Image, Image folder, or Video file source from Quick Setup or Workspace. A source is running when its status is running and the frame count keeps rising. The trial allows 4 cameras; disabled sources still count.',
         ],
         bullets: [
           'RTSP: enter the stream URL such as rtsp://192.168.1.10:554/stream1. Put the username and password in the fields, not in the URL.',
@@ -113,6 +217,7 @@ export const docsEn: DocChapter[] = [
           'Digital OCR: allowlist 0123456789.- ; use inverted for light-on-dark text and dot_matrix for dot-matrix digits.',
           'Text OCR: enable singleLine for lot codes. For Traditional Chinese labels, use a Traditional Chinese model and verify on site.',
           'Lights and color: lock exposure and white balance, then set minValue from real on/off frames.',
+          'ANOMALY golden-sample: collect 5–30 normal ROI images, train, then watch the 0–100 score, OK/NG verdict, and heatmap. Use Mark as Normal & Retrain after a confirmed false alarm.',
         ],
       },
       {
@@ -180,11 +285,11 @@ export const docsEn: DocChapter[] = [
             ['Webhook (HTTP)', 'POST or PUT JSON to an HTTP server; optional HMAC signature'],
             ['MQTT', 'Publish to a broker; default topic keisoku/{cameraId}/{targetId}/{event}'],
             ['CSV / Excel', 'Write files; UTF-8 BOM is available for spreadsheet tools'],
-            ['SQL', 'SQL Server, MySQL, or PostgreSQL'],
-            ['Google Sheets', 'Append rows with a service account'],
+            ['SQL', 'Write rows to a SQL database'],
+            ['Cloud spreadsheets', 'Append rows with a service account'],
             ['Modbus TCP server', 'PLC/SCADA reads holding registers and coils; default port 502'],
-            ['Milestone XProtect', 'Analytics Event or Generic Event'],
-            ['Nx Witness', 'Legacy Generic Event, or REST API v4 events and bookmarks'],
+            ['VMS analytics events', 'Analytics Event or Generic Event'],
+            ['VMS REST events', 'Legacy Generic Event, or REST API events and bookmarks'],
           ],
         },
         note: 'Restrict Modbus clients with allowed source IP/CIDR. Test every external connection on the real network before production. Service-account keys are confidential.',
@@ -214,7 +319,7 @@ export const docsEn: DocChapter[] = [
         id: 'api-local',
         title: 'Local interface',
         paragraphs: [
-          'The operation UI listens on http://127.0.0.1:8480 by default. After optional HTTPS is enabled, use https:// on the same host and port. LAN access requires --listen 0.0.0.0:8480 and firewall rules. Cluster hosts use 8490/TCP.',
+          'The operation UI listens on http://127.0.0.1:8480 by default. After optional HTTPS is enabled, use https:// on the same host and port. LAN access requires --listen 0.0.0.0:8480 and firewall rules. In single-port mode, the same port also serves /api/v2, /api/public/v1, live events, and same-origin video. Cluster hosts still use 8490/TCP between themselves.',
         ],
       },
       {
@@ -326,7 +431,7 @@ export const docsEn: DocChapter[] = [
         id: 'bseq-modes',
         title: 'Three gating modes',
         paragraphs: [
-          'Powered by BSeq™ from BreathFocus™. ROI static-frame smart gating can reduce CPU load when a scene stays still. Settings exist at three levels: global, camera, and capsule. Empty camera or capsule fields inherit the parent. The default mode is off.',
+          'Powered by BSeq™ from BreathFocus™. ROI static-frame smart gating can reduce CPU load when a scene stays still. Settings exist at three levels: global, camera, and capsule. Empty camera or capsule fields inherit the parent. The default mode is off. V12 adds Auto-Calibration, One-Click Enable, a Load-Savings Dashboard, and bounded parallel multi-ROI execution.',
         ],
         table: {
           headers: ['Mode', 'Behavior'],
@@ -346,7 +451,7 @@ export const docsEn: DocChapter[] = [
         id: 'bseq-api',
         title: 'Settings, metrics, and overrides',
         paragraphs: [
-          'Read or update global settings with GET/PUT /api/v2/bseq/settings. Read live gating metrics with GET /api/v2/bseq/metrics. Override one camera with GET/PUT /api/v2/cameras/{cameraId}/bseq, or one capsule with GET/PUT /api/v2/capsules/{capsuleId}/bseq. The System, camera, and capsule screens expose the same controls.',
+          'Read or update global settings with GET/PUT /api/v2/bseq/settings. Read live gating metrics with GET /api/v2/bseq/metrics. Override one camera with GET/PUT /api/v2/cameras/{cameraId}/bseq, or one capsule with GET/PUT /api/v2/capsules/{capsuleId}/bseq. The System, camera, and capsule screens expose the same controls. Auto-Calibration samples consecutive live frames for noise mean, standard deviation, and p95, then suggests sensitivity and hysteresis. One-Click Enable turns gating on after you accept those values. The Load-Savings Dashboard shows skip rate, savings, latency, FPS, and per-ROI state.',
         ],
       },
       {
@@ -355,7 +460,7 @@ export const docsEn: DocChapter[] = [
         paragraphs: [
           'When an ROI must be scaled down, add the optional BSEQ_DOWNSCALE filter, or the DOWNSCALE filter with method bilinear, area, or bseq. bilinear is the default. This page describes product options only.',
         ],
-        note: 'This documentation stays at the product level and does not describe algorithm internals.',
+        note: 'Verified Linux 4-core Go benchmark: the static-frame gate dropped from 536 µs to 125 µs, with about 50% less memory. Four ROIs on the same frame improved from 166 µs serial to 103 µs parallel. This documentation stays at the product level and does not describe algorithm internals.',
       },
     ],
   },
@@ -405,7 +510,7 @@ export const docsEn: DocChapter[] = [
           ],
         },
         paragraphs: [
-          'When the trial ends, or if the clock is set back, Trial stopped appears and cameras stop. Settings remain visible. Reinstalling does not reset the trial. A V10 computer that installs V11 receives a fresh V11 trial.',
+          'When the trial ends, or if the clock is set back, Trial stopped appears and cameras stop. Settings remain visible. Reinstalling does not reset the trial.',
         ],
       },
       {
@@ -414,7 +519,7 @@ export const docsEn: DocChapter[] = [
         bullets: [
           'Open System → Status & license and copy the Hardware ID that starts with KH1-.',
           'Install the .klic file on System → Administrator. No restart is required.',
-          'V11 licenses start with K11- and cannot be used on V10. V10 licenses cannot be installed on V11.',
+          'License IDs start with K11-. The license major version remains 11 for KeisokuAI V12 software 12.0.0. V10 licenses cannot activate this product.',
           'Each license can be transferred free of charge once per year. Hardware repair replacements do not count.',
           'Perpetual licenses include a maintenance date. Subscriptions have a 30-day grace period after expiry.',
         ],

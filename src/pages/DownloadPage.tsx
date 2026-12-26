@@ -7,6 +7,7 @@ import { classifyAsset, pickLatestRelease, type GithubRelease } from '../lib/rel
 
 const WIN_HASH = 'Get-FileHash .\\KeisokuAI_Setup.exe -Algorithm SHA256'
 const LINUX_HASH = 'sha256sum -c SHA256SUMS'
+const CHECK_ENV = 'runtime\\keisokud.exe --check-env\nKeisokuAI.exe --check-env'
 
 export function DownloadPage() {
   const { t, lang } = useLanguage()
@@ -49,23 +50,29 @@ export function DownloadPage() {
   const requirements =
     lang === 'zh-TW'
       ? [
-          '作業系統：Windows 11 x64（亦可於 Windows 10 x64 執行），或 Ubuntu 24.04 LTS x86_64',
-          '參考硬體：Intel Core i3-1320PE 等級 CPU、16 GB 記憶體（例：4 路攝影機）',
-          'Windows 需 Visual C++ 2015–2022 可轉散發套件（x64）；GPU 推論為選用',
-          '攝影機：RTSP／NVR、ONVIF、USB（UVC），亦可使用圖片與影片檔',
+          '作業系統：Windows 11 x64（含精簡 Nano Windows 11），或 Linux x86_64（.deb／.tar.gz）',
+          'Windows 預設安裝到 C:\\KeisokuAIV12；安裝過程離線，發行包已內含 VC++ 執行期',
+          '參考硬體：4 核等級 x86_64 CPU、16 GB 記憶體（例：4 路攝影機）',
+          'GPU 推論為選用；無法使用 GPU 時自動改用 CPU',
+          '攝影機：RTSP／NVR、ONVIF、USB（UVC），亦可使用圖片與影片檔。Nano Windows 11 的 USB 取像需要 Media Feature Pack；RTSP／影片檔不受影響',
+          '上線前可執行 keisokud --check-env（可加 --json）',
         ]
       : lang === 'ja'
         ? [
-            'OS：Windows 11 x64（Windows 10 x64 でも動作）、または Ubuntu 24.04 LTS x86_64',
-            '参考ハードウェア：Intel Core i3-1320PE クラスの CPU、メモリー 16 GB（例：カメラ 4 台）',
-            'Windows では Visual C++ 2015–2022 再頒布可能パッケージ（x64）が必要。GPU 推論は任意',
-            'カメラ：RTSP／NVR、ONVIF、USB（UVC）。画像・動画ファイルも使用可',
+            'OS：Windows 11 x64（Nano Windows 11 を含む）、または Linux x86_64（.deb／.tar.gz）',
+            'Windows の既定インストール先は C:\\KeisokuAIV12。セットアップはオフラインで、VC++ ランタイムを同梱',
+            '参考ハードウェア：4 コア級 x86_64 CPU、メモリー 16 GB（例：カメラ 4 台）',
+            'GPU 推論は任意。GPU が使えない場合は自動的に CPU を使います',
+            'カメラ：RTSP／NVR、ONVIF、USB（UVC）。画像・動画ファイルも使用可。Nano Windows 11 の USB 取得には Media Feature Pack が必要で、RTSP／動画ファイルは影響を受けません',
+            '稼働前に keisokud --check-env（--json 可）を実行できます',
           ]
         : [
-            'OS: Windows 11 x64 (also runs on Windows 10 x64), or Ubuntu 24.04 LTS x86_64',
-            'Reference hardware: Intel Core i3-1320PE class CPU and 16 GB RAM (e.g. 4 cameras)',
-            'Windows needs the Visual C++ 2015–2022 Redistributable (x64); GPU inference is optional',
-            'Cameras: RTSP/NVR, ONVIF, USB (UVC); image and video files also work',
+            'OS: Windows 11 x64, including stripped Nano Windows 11 images, or Linux x86_64 (.deb / .tar.gz)',
+            'Windows default install folder is C:\\KeisokuAIV12. Setup stays offline and the package already includes the VC++ runtime',
+            'Reference hardware: 4-core class x86_64 CPU and 16 GB RAM (e.g. 4 cameras)',
+            'GPU inference is optional; if the GPU is unavailable, the CPU is used automatically',
+            'Cameras: RTSP/NVR, ONVIF, USB (UVC); image and video files also work. USB capture on Nano Windows 11 needs the Media Feature Pack; RTSP and video files do not',
+            'Run keisokud --check-env (optional --json) before go-live',
           ]
 
   return (
@@ -170,7 +177,8 @@ export function DownloadPage() {
       <section className="section">
         <h2>{t.dl.verifyTitle}</h2>
         <CodeBlock label="Windows PowerShell" code={WIN_HASH} />
-        <CodeBlock label="Ubuntu" code={LINUX_HASH} />
+        <CodeBlock label="Linux" code={LINUX_HASH} />
+        <CodeBlock label="Windows environment check" code={CHECK_ENV} />
       </section>
     </div>
   )

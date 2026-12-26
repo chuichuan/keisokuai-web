@@ -35,9 +35,9 @@ const wikiEn: WikiArticle[] = [
     title: 'RTSP, ONVIF, and USB setup',
     summary: 'Get a stable picture before you tune any capsule.',
     paragraphs: [
-      'Confirm an RTSP URL in a player such as VLC before adding it. Keep credentials in the username and password fields. If CPU load is high, use a substream or lower capture FPS to 1–5 for meter reading.',
+      'Confirm an RTSP URL in a media player before adding it. Keep credentials in the username and password fields. If CPU load is high, use a substream or lower capture FPS to 1–5 for meter reading.',
       'ONVIF local search uses multicast, which routers usually do not forward. For other subnets, scan a range of at most 1024 addresses. Range scan probes ports 80, 8000, 8080, and 8899.',
-      'USB cameras need OS camera permission. On Ubuntu the product user must be in the video group. If ports 1984 or 8554 are taken, USB cameras cannot be used.',
+      'USB cameras need OS camera permission. On Linux the product user must be in the video group. Internal go2rtc stays on 127.0.0.1, so plant firewalls do not need extra video ports. On Nano Windows 11, USB capture needs the Media Feature Pack; RTSP and file sources still work.',
     ],
     bullets: [
       'Prefer wired Ethernet for IP cameras.',
@@ -68,7 +68,7 @@ const wikiEn: WikiArticle[] = [
     summary: 'Match the capsule to the physical object, then tighten the ROI.',
     paragraphs: [
       'Use seven-segment for LED/LCD seven-segment digits. Use digital OCR for ordinary fonts. Use text OCR for labels. Use barcode for 1D/2D codes. Use round dial only after calibration.',
-      'Full-edition capsules include LED sequence, light matrix, extra switch types, valve position, counting, presence, conveyor jam, and liquid spill. Test / trial builds hide those Full-only capsules.',
+      'Full-edition capsules include LED sequence, light matrix, extra switch types, valve position, counting, presence, conveyor jam, and liquid spill. Test / trial builds hide those Full-only capsules. V12 also includes the ANOMALY golden-sample capsule for oil stain, foreign object, missing part, and shift.',
     ],
     bullets: [
       'One lamp, one switch, or one valve per ROI.',
@@ -94,10 +94,10 @@ const wikiEn: WikiArticle[] = [
     title: 'BSeq gating deployment guide',
     summary: 'Product-level guidance for shadow, active, and time-dependent capsules.',
     paragraphs: [
-      'Powered by BSeq™ from BreathFocus™. ROI static-frame smart gating reduces CPU load when a scene stays still. Settings are three-level: global, camera, and capsule. The default mode is off. Use shadow mode first: it records gating decisions without changing production inference. Switch to active only after shadow results look safe on that camera.',
+      'Powered by BSeq™ from BreathFocus™. ROI static-frame smart gating reduces CPU load when a scene stays still. Settings are three-level: global, camera, and capsule. The default mode is off. Use shadow mode first: it records gating decisions without changing production inference. Switch to active only after shadow results look safe on that camera. V12 Auto-Calibration samples live noise and suggests safe thresholds. One-Click Enable and the Load-Savings Dashboard sit on the System page.',
       'Active mode is a fit for mostly static ROIs such as dial gauges, utility meters, level gauges, seven-segment or digital panels, lamps, color checks, and valve or switch positions that change infrequently.',
       'Keep time-dependent capsules out of active gating. Conveyor jam compares consecutive frames. Liquid spill learns a background and watches for new regions. Presence checks and counting on a moving line also depend on change over time. Leave those capsules in normal recognition, or evaluate them only in shadow. Pointer and analog gauges default to shadow when gating is enabled.',
-      'Read or change settings with GET/PUT /api/v2/bseq/settings, inspect GET /api/v2/bseq/metrics, and override one camera or capsule with the matching /bseq routes. The optional BSEQ_DOWNSCALE filter, or DOWNSCALE with bilinear, area, or bseq, is a product option for ROIs that must be scaled down. This article does not describe algorithm internals.',
+      'Read or change settings with GET/PUT /api/v2/bseq/settings, inspect GET /api/v2/bseq/metrics, and override one camera or capsule with the matching /bseq routes. The optional BSEQ_DOWNSCALE filter, or DOWNSCALE with bilinear, area, or bseq, is a product option for ROIs that must be scaled down. Verified Linux 4-core Go benchmark: static-frame gate 536 µs → 125 µs with about 50% less memory; 4-ROI same-frame work 166 µs serial → 103 µs parallel. This article does not describe algorithm internals.',
     ],
     bullets: [
       'Start every new camera in shadow.',
@@ -195,13 +195,80 @@ const wikiEn: WikiArticle[] = [
     ],
   },
   {
+    id: 'module-console',
+    category: 'integrate',
+    title: 'Module Console and capsule lifecycle',
+    summary: 'Pause, resume, or reload non-critical capsules without stopping ingest.',
+    paragraphs: [
+      'KeisokuAI V12 runs 22 live module capsules under a supervisor. Open System → Module Console to see health, dependencies, paused state, and telemetry in Traditional Chinese, English, or Japanese.',
+      'Non-critical capsules can pause, resume, or reload while camera ingest and inference keep running. store, HTTP, and license stay protected. A failed UI capsule shows a retry card and does not blank the rest of the console.',
+    ],
+    bullets: [
+      'Viewers can read GET /api/v2/system/capsules. Engineers can reload. Administrators can pause or resume allowed capsules.',
+      'Pausing outputs keeps cameras running and queues new events in the offline buffer.',
+    ],
+  },
+  {
+    id: 'single-port',
+    category: 'integrate',
+    title: 'Single-port plant access',
+    summary: 'Open one TCP port for the UI, APIs, events, and live video.',
+    paragraphs: [
+      'Factory firewalls need only 1 TCP port, usually 8480. The Web UI, /api/v2, /api/public/v1, live events, and same-origin video share that port. Live video uses /api/v2/stream/{cameraId} and falls through WebSocket MSE, fMP4, then MJPEG.',
+      'Internal go2rtc stays on 127.0.0.1. Browsers never connect to it directly. License / System shows single-port mode, the listen port, TLS, and the localhost-only restream bind.',
+    ],
+    bullets: [
+      'Leave the dedicated public API listen address empty for single-port mode.',
+      'Cluster hosts still need 8490/TCP between themselves.',
+    ],
+  },
+  {
+    id: 'quick-setup',
+    category: 'camera',
+    title: 'Flat tiles and 3-step Quick Setup',
+    summary: 'Read the line at a glance, then finish a first ROI in three steps.',
+    paragraphs: [
+      'The Dashboard is a flat camera grid with live readings, OK/NG, anomaly heatmap badges, and BSeq load-savings %. Click a tile to open the Slide-Over Settings Drawer.',
+      'Quick Setup has three steps: pick a camera, draw an ROI and choose a template, then run a live test read. Templates are Pressure Gauge, Digital Temp Meter, Tower Light, Liquid Level, and Production Line Anomaly.',
+    ],
+  },
+  {
+    id: 'anomaly-golden',
+    category: 'capsule',
+    title: 'ANOMALY golden-sample checks',
+    summary: 'Train from normal samples, then retrain after a confirmed false alarm.',
+    paragraphs: [
+      'Collect 5–30 normal ROI samples and train. Without a model file the capsule uses bseq-patch. Place anomaly_backbone in models/ to use the OpenVINO feature backbone, with automatic fallback if that model cannot load.',
+      'Verified 12-sample synthetic benchmark: 121 ms training, 1.9–2.8 ms inference, 64/64 = 100% on oil stain, foreign object, missing part, and shift. After a confirmed false NG, use Mark as Normal & Retrain. Enable micro-shake and illumination compensation when the camera or lighting moves slightly. Trend checks watch sudden drift, a stuck value, and abnormal oscillation.',
+    ],
+    commands: [
+      {
+        label: 'Mark as normal and retrain',
+        code: 'POST /api/v2/capsules/<capsuleId>/anomaly/feedback/normal',
+      },
+    ],
+  },
+  {
+    id: 'nano-deploy',
+    category: 'troubleshoot',
+    title: 'Nano Windows 11 and Linux packages',
+    summary: 'Offline self-contained install, environment check, and Linux archives.',
+    paragraphs: [
+      'The Windows installer is 12.0.0 and defaults to C:\\KeisokuAIV12. Setup stays offline and already includes the VC++ runtime. Camera enumeration uses SetupAPI. Official Nano Windows 11 DLL audit reports 0 missing and 0 banned imports.',
+      'Run keisokud --check-env before go-live. Linux packages are .deb and .tar.gz. USB capture on Nano Windows 11 needs the Media Feature Pack; RTSP, HTTP, and video files do not.',
+    ],
+    commands: [
+      { label: 'Environment check', code: 'runtime\\keisokud.exe --check-env --json' },
+    ],
+  },
+  {
     id: 'troubleshoot-faq',
     category: 'troubleshoot',
     title: 'Troubleshooting FAQ',
     summary: 'Common startup, camera, license, output, and update checks.',
     paragraphs: [
-      'If the window does not open, confirm the folder is complete, including runtime, and read data\\logs\\engine.log. If the desktop web runtime is missing, start with --browser. If port 8480 is busy, stop the other program or start with --listen 127.0.0.1:<another port>.',
-      'A fifth camera on a trial hits the 4-camera limit. Trial stopped means the trial ended or the clock moved backward. A V10 license cannot be used on V11.',
+      'If the window does not open, confirm the folder is complete, including runtime, and read data\\logs\\engine.log. On Nano Windows 11 without a browser, the engine keeps running and prints http://127.0.0.1:8480. Run keisokud --check-env and read data\\logs\\check-env.txt. If port 8480 is busy, stop the other program or start with --listen 127.0.0.1:<another port>.',
+      'A fifth camera on a trial hits the 4-camera limit. Trial stopped means the trial ended or the clock moved backward. License IDs start with K11-. A V10 license cannot activate KeisokuAI V12.',
       'If an output failed or queued count keeps rising, click Test and check network, address, credentials, and the receiving system. For cluster join failures, check address, port, join key, cluster_ha, same customer and site, and the host limit.',
     ],
     bullets: [
@@ -219,9 +286,9 @@ const wikiZh: WikiArticle[] = [
     title: 'RTSP、ONVIF 與 USB 設定',
     summary: '先取得穩定畫面，再調整膠囊。',
     paragraphs: [
-      '新增 RTSP 前，先用 VLC 等播放器確認網址可播放。帳密請填在欄位。CPU 負載高時改用子碼流，或把儀表讀值的擷取 FPS 降到 1～5。',
+      '新增 RTSP 前，先用媒體播放器確認網址可播放。帳密請填在欄位。CPU 負載高時改用子碼流，或把儀表讀值的擷取 FPS 降到 1～5。',
       'ONVIF 本機網段搜尋使用多播，路由器通常不轉送。其他網段請掃描範圍，最多 1024 個位址。範圍掃描會探測 80、8000、8080、8899 埠。',
-      'USB 攝影機需要作業系統的相機權限。Ubuntu 上執行產品的使用者必須屬於 video 群組。1984 或 8554 埠被占用時無法使用 USB 攝影機。',
+      'USB 攝影機需要作業系統的相機權限。Linux 上執行產品的使用者必須屬於 video 群組。內部 go2rtc 只聽 127.0.0.1，工廠防火牆不必再開影像埠。Nano Windows 11 的 USB 取像需要 Media Feature Pack；RTSP 與檔案來源仍可使用。',
     ],
     bullets: ['網路攝影機優先使用有線網路。', '鎖定曝光、白平衡與對焦。', '可設定時，GOP 建議為張數的 1～2 倍。'],
   },
@@ -248,7 +315,7 @@ const wikiZh: WikiArticle[] = [
     summary: '先對準實物選擇膠囊，再把 ROI 框緊。',
     paragraphs: [
       '七段 LED／LCD 用七段顯示器；一般字型用數位 OCR；標籤用文字 OCR；條碼用條碼膠囊；指針錶必須先校正。',
-      '完整版膠囊包含 LED 序列、燈盤矩陣、其他開關類型、閥門位置、計數、有無物件、輸送帶卡料與地面洩漏。測試試用版不會顯示這些完整版膠囊。',
+      '完整版膠囊包含 LED 序列、燈盤矩陣、其他開關類型、閥門位置、計數、有無物件、輸送帶卡料與地面洩漏。測試試用版不會顯示這些完整版膠囊。V12 另含 ANOMALY 黃金樣品膠囊，用於油污、異物、缺件與偏移。',
     ],
     bullets: [
       '一顆燈、一個開關或一支閥門各建一個 ROI。',
@@ -274,10 +341,10 @@ const wikiZh: WikiArticle[] = [
     title: 'BSeq 閘控部署指南',
     summary: 'shadow、active 與時間相依膠囊的產品層級建議。',
     paragraphs: [
-      'Powered by BSeq™ from BreathFocus™。ROI 靜態畫面智慧閘控可在場景靜止時降低 CPU 負載。設定分三層：全域、攝影機、膠囊。預設模式為 off。請先用 shadow：只記錄閘控判斷，不改變正式推論。確認該攝影機的 shadow 結果安全後，再切到 active。',
+      'Powered by BSeq™ from BreathFocus™。ROI 靜態畫面智慧閘控可在場景靜止時降低 CPU 負載。設定分三層：全域、攝影機、膠囊。預設模式為 off。請先用 shadow：只記錄閘控判斷，不改變正式推論。確認該攝影機的 shadow 結果安全後，再切到 active。V12 自動校正會取樣現場雜訊並建議安全門檻。一鍵啟用與負載節省儀表板位於系統頁。',
       'active 適合大致靜態的 ROI，例如指針錶、水電表、液位計、七段或數位面板、燈號、顏色，以及不常變動的閥門或開關位置。',
       '時間相依膠囊不要進入 active 閘控。輸送帶卡料比較連續畫面；地面洩漏學習背景並監看新區域；移動產線上的有無物件與計數也依賴時間變化。這些膠囊請維持一般辨識，或只在 shadow 評估。指針與類比儀表在啟用閘控時預設 shadow。',
-      '以 GET/PUT /api/v2/bseq/settings 讀寫設定，以 GET /api/v2/bseq/metrics 查看指標，並可用對應的 /bseq 路由覆寫單一攝影機或膠囊。可選的 BSEQ_DOWNSCALE 濾鏡，或 method 為 bilinear、area、bseq 的 DOWNSCALE，用於必須縮小的 ROI。本文不描述演算法內部。',
+      '以 GET/PUT /api/v2/bseq/settings 讀寫設定，以 GET /api/v2/bseq/metrics 查看指標，並可用對應的 /bseq 路由覆寫單一攝影機或膠囊。可選的 BSEQ_DOWNSCALE 濾鏡，或 method 為 bilinear、area、bseq 的 DOWNSCALE，用於必須縮小的 ROI。Linux 4 核 Go 基準測試：靜態畫面閘門 536 µs → 125 µs，記憶體約少 50%；同一畫面 4 ROI 由序列 166 µs 降至並行 103 µs。本文不描述演算法內部。',
     ],
     bullets: ['每台新攝影機先用 shadow。', '輸送帶、洩漏或其他依時間變化的檢查不要開 active。', '切到 active 後重新確認 CPU 負載與讀值新鮮度。'],
   },
@@ -371,13 +438,80 @@ const wikiZh: WikiArticle[] = [
     ],
   },
   {
+    id: 'module-console',
+    category: 'integrate',
+    title: '模組控制台與膠囊生命週期',
+    summary: '暫停、恢復或重載非關鍵膠囊，不必停止取像。',
+    paragraphs: [
+      'KeisokuAI V12 由監督器執行 22 顆即時模組膠囊。開啟「系統」→「模組控制台」，可用繁體中文、English 或日本語查看健康、相依、暫停狀態與遙測。',
+      '非關鍵膠囊可暫停、恢復或重載，攝影機取像與推論繼續執行。store、HTTP、license 維持受保護。畫面膠囊失敗時只顯示重試卡，不會讓整個主控台空白。',
+    ],
+    bullets: [
+      'viewer 可讀 GET /api/v2/system/capsules。工程師可重載。管理員可暫停或恢復允許的膠囊。',
+      '暫停輸出時攝影機繼續執行，新事件進入離線緩衝。',
+    ],
+  },
+  {
+    id: 'single-port',
+    category: 'integrate',
+    title: '單一埠廠區存取',
+    summary: '操作畫面、API、事件與即時影像只需開放 1 個 TCP 埠。',
+    paragraphs: [
+      '工廠防火牆只需 1 個 TCP 埠，通常為 8480。操作畫面、/api/v2、/api/public/v1、即時事件與同源影像共用該埠。即時影像走 /api/v2/stream/{cameraId}，並依序使用 WebSocket MSE、fMP4、MJPEG。',
+      '內部 go2rtc 只聽 127.0.0.1。瀏覽器不會直接連它。「授權／系統狀態」會顯示單一埠模式、監聽埠、TLS，以及只綁本機的轉流。',
+    ],
+    bullets: [
+      '單一埠模式請把專用對外 API 監聽位址留空。',
+      '叢集主機之間仍需 8490/TCP。',
+    ],
+  },
+  {
+    id: 'quick-setup',
+    category: 'camera',
+    title: '平舖磚與三步快速設定',
+    summary: '一眼看完整條線，再用三步完成第一個 ROI。',
+    paragraphs: [
+      '監控看板是攝影機平舖格，顯示即時讀值、OK／NG、異常熱圖標記與 BSeq 負載節省比例。點磚塊會打開右側設定抽屜。',
+      '快速設定共三步：選擇攝影機、框選 ROI 並挑選範本、執行即時試讀。範本為壓力錶、溫控數位錶、三色燈、液位、產線異常。',
+    ],
+  },
+  {
+    id: 'anomaly-golden',
+    category: 'capsule',
+    title: 'ANOMALY 黃金樣品檢查',
+    summary: '以正常樣品訓練，確認誤報後再學習。',
+    paragraphs: [
+      '收集 5～30 張正常 ROI 並訓練。沒有模型檔時使用 bseq-patch。把 anomaly_backbone 放到 models/ 後改用 OpenVINO 特徵骨幹；載入失敗會自動退回。',
+      '已驗證的 12 張合成樣品基準：訓練 121 ms、推論 1.9–2.8 ms，油污／異物／缺件／偏移 64/64＝100%。確認誤報的 NG 後，使用「標記為正常並再學習」。鏡頭或光線輕微變動時可開啟微晃與光影補償。趨勢檢查會監看突然漂移、數值卡住與異常抖動。',
+    ],
+    commands: [
+      {
+        label: '標記為正常並再學習',
+        code: 'POST /api/v2/capsules/<capsuleId>/anomaly/feedback/normal',
+      },
+    ],
+  },
+  {
+    id: 'nano-deploy',
+    category: 'troubleshoot',
+    title: 'Nano Windows 11 與 Linux 套件',
+    summary: '離線自帶執行環境、環境檢查與 Linux 封裝。',
+    paragraphs: [
+      'Windows 安裝程式為 12.0.0，預設安裝到 C:\\KeisokuAIV12。安裝過程離線，並已內含 VC++ 執行期。攝影機列舉使用 SetupAPI。官方 Nano Windows 11 DLL 稽核為 0 缺少、0 禁止。',
+      '上線前請執行 keisokud --check-env。Linux 提供 .deb 與 .tar.gz。Nano Windows 11 的 USB 取像需要 Media Feature Pack；RTSP、HTTP 與影片檔不需要。',
+    ],
+    commands: [
+      { label: '環境檢查', code: 'runtime\\keisokud.exe --check-env --json' },
+    ],
+  },
+  {
     id: 'troubleshoot-faq',
     category: 'troubleshoot',
     title: '疑難排解 FAQ',
     summary: '啟動、攝影機、授權、輸出與更新的常見檢查。',
     paragraphs: [
-      '視窗沒出現時，確認資料夾完整（含 runtime），並查看 data\\logs\\engine.log。若缺少桌面網頁執行階段，請以 --browser 啟動。8480 埠被占用時，結束占用程式，或以 --listen 127.0.0.1:<其他埠> 啟動。',
-      '試用版無法新增第 5 路攝影機。顯示「試用已停止」代表試用到期或時鐘被往回調。V10 授權不能用在 V11。',
+      '視窗沒出現時，確認資料夾完整（含 runtime），並查看 data\\logs\\engine.log。Nano Windows 11 若沒有瀏覽器，引擎會繼續執行並顯示 http://127.0.0.1:8480。請執行 keisokud --check-env，並查看 data\\logs\\check-env.txt。8480 埠被占用時，結束占用程式，或以 --listen 127.0.0.1:<其他埠> 啟動。',
+      '試用版無法新增第 5 路攝影機。顯示「試用已停止」代表試用到期或時鐘被往回調。授權 ID 以 K11- 開頭。V10 授權不能啟用 KeisokuAI V12。',
       '輸出失敗或佇列持續增加時，按「測試」並檢查網路、位址、帳密與對方系統。加入叢集失敗時，檢查位址、連接埠、加入金鑰、cluster_ha、同一客戶與站點，以及主機上限。',
     ],
     bullets: [
@@ -395,9 +529,9 @@ const wikiJa: WikiArticle[] = [
     title: 'RTSP、ONVIF、USB の設定',
     summary: 'カプセルを調整する前に、安定した映像を確保します。',
     paragraphs: [
-      'RTSP を追加する前に、VLC などで URL が再生できるか確認します。認証情報は入力欄に入れます。CPU 負荷が高い場合はサブストリームを使うか、メーター読取の取得 FPS を 1～5 に下げます。',
+      'RTSP を追加する前に、メディアプレーヤーで URL が再生できるか確認します。認証情報は入力欄に入れます。CPU 負荷が高い場合はサブストリームを使うか、メーター読取の取得 FPS を 1～5 に下げます。',
       'ONVIF の同一セグメント検索はマルチキャストを使うため、通常ルーターは転送しません。別セグメントは最大 1024 アドレスの範囲スキャンを使います。範囲スキャンは 80、8000、8080、8899 番を調べます。',
-      'USB カメラには OS のカメラ権限が必要です。Ubuntu では実行ユーザーを video グループに入れます。1984 番または 8554 番が使われていると USB カメラは使えません。',
+      'USB カメラには OS のカメラ権限が必要です。Linux では実行ユーザーを video グループに入れます。内部 go2rtc は 127.0.0.1 のみで待ち受けるため、工場ファイアウォールに映像用の追加ポートは不要です。Nano Windows 11 の USB 取得には Media Feature Pack が必要で、RTSP とファイルソースはそのまま使えます。',
     ],
     bullets: ['IP カメラは有線 LAN を優先します。', '露出、ホワイトバランス、ピントを固定します。', '設定できる場合、GOP はフレームレートの 1～2 倍が目安です。'],
   },
@@ -424,7 +558,7 @@ const wikiJa: WikiArticle[] = [
     summary: '対象物に合わせてカプセルを選び、ROI をきつくします。',
     paragraphs: [
       '7セグ LED／LCD には 7セグ表示、一般書体にはデジタル OCR、ラベルには文字 OCR、コードにはバーコードを使います。アナログメーターは校正してから使います。',
-      'フル版カプセルには LED 列、ランプマトリクス、追加のスイッチ、バルブ位置、カウント、有無、コンベア詰まり、液体漏れがあります。テスト試用版ではこれらのフル版カプセルは表示されません。',
+      'フル版カプセルには LED 列、ランプマトリクス、追加のスイッチ、バルブ位置、カウント、有無、コンベア詰まり、液体漏れがあります。テスト試用版ではこれらのフル版カプセルは表示されません。V12 には、油汚れ、異物、欠品、ずれ向けの ANOMALY 良品見本カプセルもあります。',
     ],
     bullets: [
       '表示灯、スイッチ、バルブは 1 対象につき 1 ROI にします。',
@@ -450,10 +584,10 @@ const wikiJa: WikiArticle[] = [
     title: 'BSeq ゲーティング導入ガイド',
     summary: 'shadow、active、時間依存カプセルの製品レベル案内。',
     paragraphs: [
-      'Powered by BSeq™ from BreathFocus™。ROI 静止画のスマートゲーティングは、シーンが静止しているときの CPU 負荷を下げます。設定はグローバル、カメラ、カプセルの 3 層です。既定モードは off です。まず shadow を使います。ゲーティング判断を記録するだけで、本番の推論は変えません。そのカメラで shadow の結果が安全だと確認してから active に切り替えます。',
+      'Powered by BSeq™ from BreathFocus™。ROI 静止画のスマートゲーティングは、シーンが静止しているときの CPU 負荷を下げます。設定はグローバル、カメラ、カプセルの 3 層です。既定モードは off です。まず shadow を使います。ゲーティング判断を記録するだけで、本番の推論は変えません。そのカメラで shadow の結果が安全だと確認してから active に切り替えます。V12 の自動校正は現場ノイズを採取し、安全なしきい値を提案します。ワンクリック有効化と負荷節約ダッシュボードはシステム画面にあります。',
       'active は、指針メーター、多連メーター、液面計、7セグやデジタル表示、表示灯、色判定、変化の少ないバルブやスイッチなど、ほぼ静止した ROI に向きます。',
       '時間依存カプセルは active ゲーティングの対象外にします。コンベア詰まりは連続フレームを比較します。液体漏れは背景を学習して新しい領域を見ます。動くライン上の有無検知やカウントも時間変化に依存します。これらは通常認識のままにするか、shadow だけで評価します。指針・アナログメーターはゲーティング有効時に shadow が既定です。',
-      '設定の読み書きは GET/PUT /api/v2/bseq/settings、指標は GET /api/v2/bseq/metrics、カメラまたはカプセルの上書きは対応する /bseq ルートです。任意の BSEQ_DOWNSCALE フィルター、または bilinear、area、bseq を指定した DOWNSCALE は、ROI を縮小する必要がある場合の製品オプションです。この記事はアルゴリズム内部を説明しません。',
+      '設定の読み書きは GET/PUT /api/v2/bseq/settings、指標は GET /api/v2/bseq/metrics、カメラまたはカプセルの上書きは対応する /bseq ルートです。任意の BSEQ_DOWNSCALE フィルター、または bilinear、area、bseq を指定した DOWNSCALE は、ROI を縮小する必要がある場合の製品オプションです。Linux 4 コア Go ベンチマーク：静止画ゲート 536 µs → 125 µs、メモリー約 50% 減。同一フレーム 4 ROI は直列 166 µs から並列 103 µs。この記事はアルゴリズム内部を説明しません。',
     ],
     bullets: ['新しいカメラはまず shadow で始めます。', 'コンベア、漏れ、その他の時間変化チェックでは active を有効にしません。', 'active に切り替えたあと、CPU 負荷と読取の鮮度を再確認します。'],
   },
@@ -547,13 +681,80 @@ const wikiJa: WikiArticle[] = [
     ],
   },
   {
+    id: 'module-console',
+    category: 'integrate',
+    title: 'モジュールコンソールとカプセル寿命',
+    summary: '取り込みを止めずに、重要でないカプセルを一時停止・再開・再読込します。',
+    paragraphs: [
+      'KeisokuAI V12 はスーパーバイザーの下でライブのモジュールカプセル 22 個を動かします。「システム」→「モジュールコンソール」で、繁体字中国語、English、日本語の健全性、依存、一時停止状態、テレメトリを確認できます。',
+      '重要でないカプセルは、カメラ取り込みと推論を止めずに一時停止、再開、再読込できます。store、HTTP、license は保護されたままです。画面カプセルが失敗しても再試行カードだけが出て、コンソール全体は白くなりません。',
+    ],
+    bullets: [
+      'viewer は GET /api/v2/system/capsules を読めます。エンジニアは再読込、管理者は許可されたカプセルの一時停止と再開ができます。',
+      '出力を一時停止してもカメラは動き続け、新しいイベントはオフラインバッファへ入ります。',
+    ],
+  },
+  {
+    id: 'single-port',
+    category: 'integrate',
+    title: '単一ポートの工場アクセス',
+    summary: '画面、API、イベント、ライブ映像のために TCP ポートを 1 つだけ開けます。',
+    paragraphs: [
+      '工場ファイアウォールは TCP ポートを 1 つ、通常は 8480 だけ開けば足ります。操作画面、/api/v2、/api/public/v1、リアルタイムイベント、同一オリジン映像がそのポートを共有します。ライブ映像は /api/v2/stream/{cameraId} を使い、WebSocket MSE、fMP4、MJPEG の順に切り替わります。',
+      '内部 go2rtc は 127.0.0.1 のみで待ち受けます。ブラウザーは直接接続しません。「ライセンス／システム」に単一ポートモード、待受ポート、TLS、ローカルホスト限定の再配信バインドが表示されます。',
+    ],
+    bullets: [
+      '単一ポートモードでは、公開 API の専用待受アドレスを空欄にします。',
+      'クラスターホスト同士は引き続き 8490/TCP が必要です。',
+    ],
+  },
+  {
+    id: 'quick-setup',
+    category: 'camera',
+    title: 'フラットタイルと 3 ステップ簡易セットアップ',
+    summary: 'ラインを一目で確認し、3 ステップで最初の ROI を仕上げます。',
+    paragraphs: [
+      '監視ボードはカメラのフラットグリッドで、ライブ読取値、OK／NG、異常ヒートマップ、BSeq 負荷節約率を表示します。タイルを押すと右から設定ドロワーが開きます。',
+      '簡易セットアップは 3 ステップです。カメラを選び、ROI を囲んでテンプレートを選び、ライブの試し読みを実行します。テンプレートは圧力計、デジタル温度計、タワーライト、液面、ライン異常です。',
+    ],
+  },
+  {
+    id: 'anomaly-golden',
+    category: 'capsule',
+    title: 'ANOMALY 良品見本チェック',
+    summary: '正常サンプルで学習し、誤報と確認したあと再学習します。',
+    paragraphs: [
+      '正常 ROI を 5～30 枚集めて学習します。モデルファイルがなければ bseq-patch を使います。models/ に anomaly_backbone を置くと OpenVINO 特徴バックボーンを使い、読み込めない場合は自動で戻ります。',
+      '検証済みの 12 枚合成ベンチマーク：学習 121 ms、推論 1.9–2.8 ms、油汚れ／異物／欠品／ずれ 64/64＝100%。誤報の NG と確認したら「正常として再学習」を使います。カメラや照明が少し動く場合は微小揺れと照明補正を有効にします。トレンド検査は急なドリフト、値の固着、異常な振動を監視します。',
+    ],
+    commands: [
+      {
+        label: '正常として再学習',
+        code: 'POST /api/v2/capsules/<capsuleId>/anomaly/feedback/normal',
+      },
+    ],
+  },
+  {
+    id: 'nano-deploy',
+    category: 'troubleshoot',
+    title: 'Nano Windows 11 と Linux パッケージ',
+    summary: 'オフラインの自己完結インストール、環境チェック、Linux 配布物。',
+    paragraphs: [
+      'Windows インストーラーは 12.0.0 で、既定のインストール先は C:\\KeisokuAIV12 です。セットアップはオフラインで、VC++ ランタイムを同梱します。カメラ列挙は SetupAPI を使います。公式 Nano Windows 11 DLL 監査は不足 0、禁止 0 です。',
+      '稼働前に keisokud --check-env を実行します。Linux は .deb と .tar.gz です。Nano Windows 11 の USB 取得には Media Feature Pack が必要で、RTSP、HTTP、動画ファイルは不要です。',
+    ],
+    commands: [
+      { label: '環境チェック', code: 'runtime\\keisokud.exe --check-env --json' },
+    ],
+  },
+  {
     id: 'troubleshoot-faq',
     category: 'troubleshoot',
     title: 'トラブルシュート FAQ',
     summary: '起動、カメラ、ライセンス、出力、更新のよくある確認。',
     paragraphs: [
-      'ウィンドウが開かない場合は、runtime を含むフォルダーが揃っているか確認し、data\\logs\\engine.log を見ます。デスクトップ用ランタイムがない場合は --browser で起動します。8480 番が使用中なら、そのプログラムを止めるか --listen 127.0.0.1:<別ポート> で起動します。',
-      '試用版で 5 台目のカメラは追加できません。「試用停止」は試用終了または時計の巻き戻しです。V10 ライセンスは V11 では使えません。',
+      'ウィンドウが開かない場合は、runtime を含むフォルダーが揃っているか確認し、data\\logs\\engine.log を見ます。ブラウザーのない Nano Windows 11 では、エンジンが動き続け http://127.0.0.1:8480 を表示します。keisokud --check-env を実行し、data\\logs\\check-env.txt を確認します。8480 番が使用中なら、そのプログラムを止めるか --listen 127.0.0.1:<別ポート> で起動します。',
+      '試用版で 5 台目のカメラは追加できません。「試用停止」は試用終了または時計の巻き戻しです。ライセンス ID は K11- で始まります。V10 ライセンスでは KeisokuAI V12 を起動できません。',
       '出力の失敗やキューが増え続ける場合は「テスト」を押し、ネットワーク、アドレス、認証情報、受信側を確認します。クラスター参加に失敗する場合は、アドレス、ポート、参加キー、cluster_ha、同じ顧客とサイト、ホスト上限を確認します。',
     ],
     bullets: [

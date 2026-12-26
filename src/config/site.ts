@@ -1,7 +1,8 @@
 /** Central site settings. Fill in supportEmail when a public address is ready. */
 export const siteConfig = {
   productName: 'KeisokuAI',
-  productVersion: 'V11',
+  productVersion: 'V12',
+  productRelease: '12.0.0',
   defaultLanguage: 'zh-TW' as const,
   languages: ['zh-TW', 'en', 'ja'] as const,
   supportEmail: '',

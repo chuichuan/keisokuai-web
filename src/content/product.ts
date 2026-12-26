@@ -13,6 +13,7 @@ export const capsules: Record<SiteLanguage, CapsuleCard[]> = {
     { name: '輸送帶卡料', detail: '判斷 FLOWING／SLOWING／JAMMED。' },
     { name: '地面洩漏', detail: '學習乾淨地面後偵測積水或油污，狀態為 NORMAL／SUSPECT／SPILL。' },
     { name: '計數', detail: '藥錠／小零件計數，以及竹籤、管材等端面支數。' },
+    { name: 'ANOMALY 黃金樣品', detail: '以 5～30 張正常 ROI 學習，標出油污、異物、缺件與偏移。可一鍵標記為正常並再學習。' },
   ],
   en: [
     { name: 'OCR and text', detail: 'Digital panel numbers and multilingual labels, with optional expected-content checks.' },
@@ -25,6 +26,7 @@ export const capsules: Record<SiteLanguage, CapsuleCard[]> = {
     { name: 'Conveyor jam', detail: 'FLOWING / SLOWING / JAMMED from frame-to-frame change.' },
     { name: 'Liquid spill', detail: 'Learns a clean floor, then detects water or oil as NORMAL / SUSPECT / SPILL.' },
     { name: 'Counting', detail: 'Pill or small-part counts, and end-face counts for skewers, rods, or pipes.' },
+    { name: 'ANOMALY golden sample', detail: 'Learns from 5–30 normal ROI samples and flags oil stain, foreign object, missing part, and shift. One-click Mark as Normal & Retrain.' },
   ],
   ja: [
     { name: 'OCR と文字', detail: 'デジタル表示の数値と多言語ラベル。期待する内容で書式を照合できます。' },
@@ -37,6 +39,7 @@ export const capsules: Record<SiteLanguage, CapsuleCard[]> = {
     { name: 'コンベア詰まり', detail: 'FLOWING／SLOWING／JAMMED を判定します。' },
     { name: '液体漏れ', detail: 'きれいな床を学習したあと、水や油を NORMAL／SUSPECT／SPILL で検出します。' },
     { name: 'カウント', detail: '錠剤や小部品の個数、竹串や管材などの端面本数。' },
+    { name: 'ANOMALY 良品見本', detail: '正常 ROI 5～30 枚で学習し、油汚れ、異物、欠品、ずれを示します。ワンクリックで正常として再学習できます。' },
   ],
 }
 

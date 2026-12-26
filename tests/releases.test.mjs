@@ -16,7 +16,7 @@ function classifyAsset(name) {
 test('classifies documented release assets', () => {
   assert.equal(classifyAsset('KeisokuAI_Setup.exe'), 'windows-installer')
   assert.equal(classifyAsset('KeisokuAI-windows-portable.zip'), 'windows-portable')
-  assert.equal(classifyAsset('keisokuai_11.0.0_amd64.deb'), 'ubuntu-deb')
-  assert.equal(classifyAsset('KeisokuAI-11.0.0-linux-x64.tar.gz'), 'ubuntu-tarball')
+  assert.equal(classifyAsset('keisokuai_12.0.0_amd64.deb'), 'ubuntu-deb')
+  assert.equal(classifyAsset('KeisokuAI-12.0.0-linux-x64.tar.gz'), 'ubuntu-tarball')
   assert.equal(classifyAsset('SHA256SUMS'), 'checksum')
 })

@@ -8,10 +8,10 @@ export const docsJa: DocChapter[] = [
     sections: [
       {
         id: 'qs-overview',
-        title: 'V11 でできること',
+        title: 'V12 でできること',
         paragraphs: [
-          'KeisokuAI V11 は RTSP、ONVIF、USB、画像、動画からメーター、表示器、ラベル、表示灯、スイッチ、現場状態を読み取ります。ルールで外部値と組み合わせて PASS/FAIL を判定し、PLC、MQTT、REST、データベース、VMS へ送れます。',
-          'ログイン後はホーム画面です。機能は監視・運用、入力・解析、出力・連携、記録・監査、システムに分かれ、どの機能も 2 クリック以内で開けます。',
+          'KeisokuAI V12（12.0.0）は RTSP、ONVIF、USB、画像、動画からメーター、表示器、ラベル、表示灯、スイッチ、良品見本の異常、現場状態を読み取ります。ルールで外部値と組み合わせて PASS/FAIL を判定し、PLC、MQTT、REST、データベース、VMS へ送れます。',
+          'ログイン後はフラットタイルの監視ボードです。上部ナビは監視ボード、ワークスペース、アラーム、システムの 4 タブです。クラスターや低レベル項目は折りたたみの詳細設定にあります。旧 URL も使えます。',
         ],
       },
       {
@@ -20,8 +20,8 @@ export const docsJa: DocChapter[] = [
         bullets: [
           'インストール後、data\\initial_admin_password.txt を開いて初期管理者パスワードを確認します。',
           'admin でログインしたらすぐにパスワードを変更します。変更後、パスワードファイルは自動削除されます。',
-          '「データソース／入力」で RTSP、USB、画像、フォルダー、動画を追加し、状態が running であることを確認します。',
-          '「ワークスペース」で ROI をきつく囲み、カプセルを追加して保存し、読取値・信頼度・品質を確認します。',
+          '3 ステップ簡易セットアップを使うか、RTSP、USB、画像、フォルダー、動画を追加し、状態が running であることを確認します。',
+          'ROI をきつく囲み、テンプレートまたはカプセルを選んで保存し、読取値・信頼度・品質を確認します。右の設定ドロワーなら監視ボードを離れずに編集できます。',
           'PASS/FAIL や PLC 書き込みが必要なら、ルールと出力を作成し、本番前にテストします。',
         ],
         note: '本製品は安全装置ではありません。読取値や PASS/FAIL を非常停止などの唯一の根拠にしないでください。',
@@ -30,26 +30,30 @@ export const docsJa: DocChapter[] = [
   },
   {
     id: 'install',
-    title: 'Windows / Ubuntu のインストール',
-    summary: 'インストーラー、ポータブル版、初回ログイン、サービス実行。',
+    title: 'Windows / Linux のインストール',
+    summary: 'V12 インストーラー 12.0.0、Nano Windows 11、Linux パッケージ、初回ログイン、サービス実行。',
     sections: [
       {
         id: 'install-win',
-        title: 'Windows',
+        title: 'Windows 11 と Nano Windows 11',
         paragraphs: [
-          '管理者アカウントで KeisokuAI_Setup.exe を実行します。V11 は V10 を上書きしません。両方を入れられますが、既定でどちらもポート 8480 を使うため同時起動しないでください。',
-          'AI 推論には Visual C++ 2015–2022 再頒布可能パッケージ（x64）が必要です。任意の Intel GPU 推論を使う場合は Intel グラフィックスドライバーを更新します。Windows 11 にはデスクトップ用ランタイムが含まれます。ない場合は --browser で起動します。',
-          'ポータブル版：Windows\\KeisokuAI\\ フォルダー全体をローカルディスクへコピーして起動します。空白を含むパスやネットワークドライブは避け、runtime\\ と models\\ も一緒にコピーしてください。',
+          '管理者アカウントで KeisokuAI_Setup.exe を実行します。V12 インストーラーの版は 12.0.0 で、既定フォルダーは C:\\KeisokuAIV12 です。セットアップはオフラインです。VC++ ランタイム DLL は同梱済みで、対象 PC がダウンロードする必要はありません。',
+          '同じパッケージはスリム化した Nano Windows 11 でも使えます。カメラ一覧は標準の SetupAPI で取得します。登録済みブラウザーがない場合、ランチャーはエンジンを動かしたまま http://127.0.0.1:8480 などのローカル URL を表示します。USB 取得には任意の Media Feature Pack が必要です。RTSP、HTTP、動画ファイル、認識、API は影響を受けません。',
+          '稼働前に keisokud --check-env または KeisokuAI.exe --check-env を実行します。--json も使えます。結果は data\\logs\\check-env.txt にも書かれます。公式 Nano Windows 11 DLL 監査は不足 0、禁止 0 です。',
+          'ポータブル版：配布フォルダー全体をローカルディスクへコピーして起動します。パスに空白、括弧、日本語があっても使えます。runtime\\ と models\\ も一緒にコピーしてください。',
+        ],
+        commands: [
+          { label: '環境チェック', code: 'runtime\\keisokud.exe --check-env\nruntime\\keisokud.exe --check-env --json\nKeisokuAI.exe --check-env' },
         ],
       },
       {
         id: 'install-ubuntu',
-        title: 'Ubuntu 24.04',
+        title: 'Linux パッケージ',
         commands: [
           { label: '.deb パッケージをインストール', code: 'sudo apt install ./keisokuai_<version>_amd64.deb\nkeisokuai' },
           { label: 'USB カメラの権限', code: 'sudo usermod -aG video $USER' },
         ],
-        paragraphs: ['ポータブル版：KeisokuAI-<version>-linux-x64.tar.gz を展開し、フォルダー内で ./keisokuai を実行します。video グループ追加後は再ログインしてください。'],
+        paragraphs: ['Linux は .deb と KeisokuAI-<version>-linux-x64.tar.gz を提供します。展開後、フォルダー内で ./keisokuai を実行します。video グループ追加後は再ログインしてください。'],
       },
       {
         id: 'install-service',
@@ -57,9 +61,109 @@ export const docsJa: DocChapter[] = [
         commands: [
           { label: 'Windows サービス', code: '.\\KeisokuAI.exe --install-service\n.\\KeisokuAI.exe --uninstall-service' },
           { label: 'LAN からの接続を許可', code: '.\\KeisokuAI.exe --listen 0.0.0.0:8480\n.\\KeisokuAI.exe --install-service --listen 0.0.0.0:8480' },
-          { label: 'Ubuntu systemd', code: 'sudo keisokuai --install-service\nsudo keisokuai --uninstall-service' },
+          { label: 'Linux systemd', code: 'sudo keisokuai --install-service\nsudo keisokuai --uninstall-service' },
         ],
-        note: '既定では 127.0.0.1 のみ受け付け、平文 HTTP を使います。LAN を開放する場合はファイアウォールで接続元を制限し、インターネットへ直接公開しないでください。任意の HTTPS は「任意の HTTPS / TLS」を参照してください。Ubuntu のサービス実行時、データは /var/lib/keisokuai に保存されます。ライン表示には keisokuai --kiosk を使えます。',
+        note: '既定では 127.0.0.1 のみ受け付け、平文 HTTP を使います。LAN を開放する場合はファイアウォールで接続元を制限し、インターネットへ直接公開しないでください。任意の HTTPS は「任意の HTTPS / TLS」を参照してください。Linux のサービス実行時、データは /var/lib/keisokuai に保存されます。ライン表示には keisokuai --kiosk を使えます。',
+      },
+    ],
+  },
+  {
+    id: 'v12-kernel',
+    title: 'モジュールカプセルコア',
+    summary: 'ライブのモジュールカプセル 22、一時停止／再開／再読込、画面エラー分離、モジュールコンソール。',
+    sections: [
+      {
+        id: 'kernel-lifecycle',
+        title: '独立したモジュール寿命',
+        paragraphs: [
+          'V12 はスーパーバイザー経由でエンジンを起動します。ライブのモジュールカプセル 22 個が、ストア、ライセンス、OCR、取り込み、BSeq、推論、ルール、出力、クラスター、API、HTTP、良品見本異常、その他の実行モジュールを担当します。重要でないカプセルは、カメラ取り込みと推論を止めずに一時停止、再開、再読込できます。store、HTTP、license などのコアカプセルは保護されたままです。',
+          '各画面カプセルは独自のエラー境界を持ちます。1 画面が失敗しても他のコンソールは動き続け、そのカプセルだけ再試行カードを表示します。',
+        ],
+        bullets: [
+          'ログイン後、GET /api/v2/system/capsules と GET /api/v2/kernel/modules で健全性、依存、テレメトリを確認できます。',
+          'エンジニアはカプセルを再読込できます。管理者は許可されたカプセルを一時停止または再開できます。',
+          '出力を一時停止してもカメラ取り込みと推論は続き、新しいイベントはオフラインバッファへ入ります。',
+        ],
+      },
+      {
+        id: 'kernel-console',
+        title: '3 言語のモジュールコンソール',
+        paragraphs: [
+          '「システム」→「モジュールコンソール」で、ライブの健全性、一時停止状態、依存、最近の状態遷移、テレメトリを確認できます。コンソールは繁体字中国語、English、日本語に対応します。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'single-port',
+    title: '単一ポート統合アーキテクチャ',
+    summary: '画面、API、イベント、同一オリジンのライブ映像が 1 つの TCP ポートを共有します。',
+    sections: [
+      {
+        id: 'port-one',
+        title: '工場ファイアウォールは 1 ポートだけ',
+        paragraphs: [
+          '工場ファイアウォールは既定で TCP ポートを 1 つだけ開けば足ります。主サービスポートは通常 8480 です。操作画面、内部 /api/v2、公開 /api/public/v1、リアルタイムイベント、同一オリジンのライブ映像が、この HTTP または HTTPS ポートを使います。',
+          'ライブ映像は同一オリジンで中継します。まず WebSocket MSE、次に fMP4、そのあと MJPEG です。ブラウザーは go2rtc に直接接続しません。内部 go2rtc は 127.0.0.1 のみにバインドします。',
+        ],
+        table: {
+          headers: ['用途', 'パス'],
+          rows: [
+            ['操作画面', '/'],
+            ['ログイン後の管理 API', '/api/v2/*'],
+            ['公開の読み取り専用 API', '/api/public/v1/*'],
+            ['ライブ読取値', 'WebSocket /api/v2/live/ws'],
+            ['ライブ映像', '/api/v2/stream/{cameraId}/ws、/mp4、/mjpeg'],
+          ],
+        },
+        note: '旧連携向けに公開 API の専用待受アドレスを残すこともできます。空欄なら単一ポートモードです。クラスターホスト同士は引き続き 8490/TCP を開放します。',
+      },
+    ],
+  },
+  {
+    id: 'dashboard-setup',
+    title: 'フラットタイル監視と簡易セットアップ',
+    summary: '一覧しやすいカメラタイル、設定ドロワー、4 タブナビ、3 ステップウィザード。',
+    sections: [
+      {
+        id: 'dash-tiles',
+        title: 'フラットタイル監視ボード',
+        paragraphs: [
+          '監視ボードは各カメラをフラットタイルで表示し、ライブ映像、最新値、OK／NG、異常ヒートマップ、BSeq 負荷節約率を示します。タイルを押すと右から設定ドロワーが開き、入れ子メニューなしで編集できます。',
+        ],
+      },
+      {
+        id: 'dash-wizard',
+        title: '3 ステップ簡易セットアップ',
+        bullets: [
+          'ステップ 1：既存カメラ、検出した USB カメラ、または RTSP／動画 URL を選びます。',
+          'ステップ 2：ROI を囲み、圧力計、デジタル温度計、タワーライト、液面、ライン異常の 5 つの産業テンプレートから選びます。',
+          'ステップ 3：ライブの試し読みを実行します。完了後、ワンクリックの BSeq ノイズ校正を開始できます。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'anomaly-capsule',
+    title: 'ANOMALY 良品見本カプセル',
+    summary: '正常サンプルで学習し、誤報のあと再学習し、トレンド異常を監視します。',
+    sections: [
+      {
+        id: 'anomaly-learn',
+        title: '正常サンプルで学習する',
+        paragraphs: [
+          'ANOMALY ビジョンカプセルは正常 ROI 5～30 枚で学習します。外部モデルがないときは、依存なしの内蔵 bseq-patch エンジンを使います。models/ に anomaly_backbone.onnx または .xml があると OpenVINO 特徴バックボーンへ切り替わり、読み込めない場合は bseq-patch に戻ります。',
+          '検証済みの 12 枚合成ベンチマーク：学習 121 ms、推論 1.9–2.8 ms、油汚れ／異物／欠品／ずれ 64/64＝100%。これらの数値はその合成セットの結果であり、工場全体の精度表明ではありません。',
+        ],
+      },
+      {
+        id: 'anomaly-ops',
+        title: '再学習、補正、トレンド',
+        bullets: [
+          'ワンクリックの「正常として再学習」は、誤報と確認した NG 画面をサンプルへ加え、すぐに再学習します。API：POST /api/v2/capsules/{id}/anomaly/feedback/normal。',
+          'ROI の微小揺れと照明の適応補正は約 1.68 ms で、小さなカメラ移動や照明変化による誤報を減らします。',
+          '時系列トレンド異常検知は、急なドリフト、値の固着、異常な振動を監視します。',
+        ],
       },
     ],
   },
@@ -72,7 +176,7 @@ export const docsJa: DocChapter[] = [
         id: 'cam-sources',
         title: 'ソースを追加する',
         paragraphs: [
-          '「データソース／入力」で RTSP、USB カメラ、画像、画像フォルダー、動画ファイルを選びます。状態が running でフレーム数が増えれば正常です。試用版は最大 4 台で、無効なソースも数に入ります。',
+          '簡易セットアップまたはワークスペースから RTSP、USB カメラ、画像、画像フォルダー、動画ファイルを追加します。状態が running でフレーム数が増えれば正常です。試用版は最大 4 台で、無効なソースも数に入ります。',
         ],
         bullets: [
           'RTSP：rtsp://192.168.1.10:554/stream1 のような URL を入力します。ユーザー名とパスワードは欄に入れ、URL には含めません。',
@@ -111,6 +215,7 @@ export const docsJa: DocChapter[] = [
           'デジタル OCR：許可文字は 0123456789.- を推奨。明るい文字は inverted、ドット文字は dot_matrix。',
           '文字 OCR：ロット番号など 1 行ラベルは singleLine をオン。繁体字ラベルは繁体字モデルを使い、現場で確認します。',
           '表示灯と色：露出とホワイトバランスを固定し、実際の点灯／消灯画面から minValue を決めます。',
+          'ANOMALY 良品見本：正常 ROI を 5～30 枚集め、学習後に 0～100 のスコア、OK／NG、ヒートマップを確認します。誤報と確認したら「正常として再学習」を使えます。',
         ],
       },
       {
@@ -178,11 +283,11 @@ export const docsJa: DocChapter[] = [
             ['Webhook（HTTP）', 'JSON を HTTP サーバーへ POST または PUT。任意の HMAC 署名'],
             ['MQTT', 'ブローカーへ配信。既定トピックは keisoku/{cameraId}/{targetId}/{event}'],
             ['CSV／Excel', 'ファイルへ書き込み。表計算向けに UTF-8 BOM を付けられます'],
-            ['SQL', 'SQL Server、MySQL、PostgreSQL'],
-            ['Google スプレッドシート', 'サービスアカウントで行を追加'],
+            ['SQL', 'SQL データベースへ行を書き込みます'],
+            ['クラウドスプレッドシート', 'サービスアカウントで行を追加'],
             ['Modbus TCP サーバー', 'PLC／SCADA が保持レジスターとコイルを読取。既定ポート 502'],
-            ['Milestone XProtect', 'Analytics Event または Generic Event'],
-            ['Nx Witness', '旧 API の Generic Event、または REST API v4 のイベントとブックマーク'],
+            ['VMS 解析イベント', 'Analytics Event または Generic Event'],
+            ['VMS REST イベント', '旧 API の Generic Event、または REST API のイベントとブックマーク'],
           ],
         },
         note: 'Modbus の接続元は許可 IP／CIDR で制限してください。本番前に実ネットワークで外部連携をテストしてください。サービスアカウントキーは機密情報です。',
@@ -212,7 +317,7 @@ export const docsJa: DocChapter[] = [
         id: 'api-local',
         title: 'ローカル画面',
         paragraphs: [
-          '操作画面の既定アドレスは http://127.0.0.1:8480 です。任意の HTTPS を有効にしたあとは、同じホストとポートの https:// を使います。LAN から使うには --listen 0.0.0.0:8480 とファイアウォール設定が必要です。クラスターは 8490/TCP を使います。',
+          '操作画面の既定アドレスは http://127.0.0.1:8480 です。任意の HTTPS を有効にしたあとは、同じホストとポートの https:// を使います。LAN から使うには --listen 0.0.0.0:8480 とファイアウォール設定が必要です。単一ポートモードでは、同じポートが /api/v2、/api/public/v1、リアルタイムイベント、同一オリジン映像も提供します。クラスターホスト同士は引き続き 8490/TCP を使います。',
         ],
       },
       {
@@ -324,7 +429,7 @@ export const docsJa: DocChapter[] = [
         id: 'bseq-modes',
         title: '3 つのゲーティングモード',
         paragraphs: [
-          'Powered by BSeq™ from BreathFocus™。ROI 静止画のスマートゲーティングは、シーンが静止しているときの CPU 負荷を下げます。設定はグローバル、カメラ、カプセルの 3 層です。カメラまたはカプセルの欄が空なら上位を継承します。既定モードは off です。',
+          'Powered by BSeq™ from BreathFocus™。ROI 静止画のスマートゲーティングは、シーンが静止しているときの CPU 負荷を下げます。設定はグローバル、カメラ、カプセルの 3 層です。カメラまたはカプセルの欄が空なら上位を継承します。既定モードは off です。V12 では自動校正、ワンクリック有効化、負荷節約ダッシュボード、上限付き並列マルチ ROI を追加しました。',
         ],
         table: {
           headers: ['モード', '動作'],
@@ -344,7 +449,7 @@ export const docsJa: DocChapter[] = [
         id: 'bseq-api',
         title: '設定、メトリクス、上書き',
         paragraphs: [
-          'グローバル設定は GET/PUT /api/v2/bseq/settings で読み書きします。ライブのゲーティング指標は GET /api/v2/bseq/metrics です。カメラ単位は GET/PUT /api/v2/cameras/{cameraId}/bseq、カプセル単位は GET/PUT /api/v2/capsules/{capsuleId}/bseq で上書きします。システム、カメラ、カプセル画面にも同じ操作があります。',
+          'グローバル設定は GET/PUT /api/v2/bseq/settings で読み書きします。ライブのゲーティング指標は GET /api/v2/bseq/metrics です。カメラ単位は GET/PUT /api/v2/cameras/{cameraId}/bseq、カプセル単位は GET/PUT /api/v2/capsules/{capsuleId}/bseq で上書きします。システム、カメラ、カプセル画面にも同じ操作があります。自動校正は連続する現場フレームのノイズ平均、標準偏差、p95 を採取し、感度とヒステリシスを提案します。ワンクリック有効化は提案値を受け入れたあとゲートをオンにします。負荷節約ダッシュボードはスキップ率、節約率、遅延、FPS、ROI ごとの状態を表示します。',
         ],
       },
       {
@@ -353,7 +458,7 @@ export const docsJa: DocChapter[] = [
         paragraphs: [
           'ROI を縮小する必要がある場合は、任意の BSEQ_DOWNSCALE フィルター、または method に bilinear、area、bseq を指定した DOWNSCALE フィルターを追加します。既定は bilinear です。このページは製品オプションだけを説明します。',
         ],
-        note: 'この文書は製品レベルの案内に留め、アルゴリズム内部は説明しません。',
+        note: 'Linux 4 コア Go ベンチマーク：静止画ゲートは 536 µs から 125 µs へ低下し、メモリーは約 50% 減。同一フレーム 4 ROI は直列 166 µs から並列 103 µs へ改善しました。この文書は製品レベルの案内に留め、アルゴリズム内部は説明しません。',
       },
     ],
   },
@@ -403,7 +508,7 @@ export const docsJa: DocChapter[] = [
           ],
         },
         paragraphs: [
-          '試用終了、または時計が過去に戻されたことを検出すると「試用停止」と表示され、認識が止まります。設定は閲覧できます。再インストールしても試用期間はリセットされません。V10 を使っていた PC に V11 を入れると、新しい V11 試用が始まります。',
+          '試用終了、または時計が過去に戻されたことを検出すると「試用停止」と表示され、認識が止まります。設定は閲覧できます。再インストールしても試用期間はリセットされません。',
         ],
       },
       {
@@ -412,7 +517,7 @@ export const docsJa: DocChapter[] = [
         bullets: [
           '「システム」→「状態・ライセンス」で KH1- で始まるハードウェア ID をコピーします。',
           '「システム」→「管理者」で .klic をインストールします。再起動は不要です。',
-          'V11 ライセンスは K11- で始まり、V10 では使えません。V10 ライセンスも V11 には入れられません。',
+          'ライセンス ID は K11- で始まります。KeisokuAI V12 のソフトウェア版は 12.0.0 で、ライセンスのメジャー番号は 11 のままです。V10 ライセンスでは起動できません。',
           '各ライセンスは年 1 回まで無償で移設できます。故障修理による交換は回数に含みません。',
           '永久ライセンスには保守期限があります。サブスクリプションは期限後 30 日の猶予があります。',
         ],
