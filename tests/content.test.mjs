@@ -49,6 +49,13 @@ const required = [
   'DOWNSCALE',
   'bilinear',
   'Powered by BSeq™ from BreathFocus™',
+  '12.0.0',
+  'KeisokuAIV12',
+  'ANOMALY',
+  '--check-env',
+  'bseq-patch',
+  '/api/v2/stream',
+  'K11-',
 ]
 
 test('docs and wiki keep the same ids in all 3 languages', () => {
@@ -59,15 +66,15 @@ test('docs and wiki keep the same ids in all 3 languages', () => {
   const wikiJa = ids(wikiSlice('const wikiJa', 'export const wikiArticles'))
   assert.deepEqual(wikiEn, wikiZh)
   assert.deepEqual(wikiEn, wikiJa)
-  for (const id of ['https-tls', 'bseq-gating', 'api-service-keys', 'api-users-session', 'out-webhook-hmac']) {
+  for (const id of ['https-tls', 'bseq-gating', 'api-service-keys', 'api-users-session', 'out-webhook-hmac', 'v12-kernel', 'single-port', 'dashboard-setup', 'anomaly-capsule']) {
     assert.ok(ids(docs.en).includes(id), `docs missing ${id}`)
   }
-  for (const id of ['service-keys', 'users-session', 'https-tls', 'webhook-events', 'bseq-deploy']) {
+  for (const id of ['service-keys', 'users-session', 'https-tls', 'webhook-events', 'bseq-deploy', 'module-console', 'single-port', 'quick-setup', 'anomaly-golden', 'nano-deploy']) {
     assert.ok(wikiEn.includes(id), `wiki missing ${id}`)
   }
 })
 
-test('V11 integrator topics are documented in every language', () => {
+test('V12 integrator topics are documented in every language', () => {
   for (const [lang, source] of Object.entries(docs)) {
     for (const token of required) {
       assert.ok(source.includes(token), `${lang} docs missing ${token}`)
@@ -98,4 +105,19 @@ test('site copy has no fabricated contacts, prices, or BSeq internals', () => {
   assert.doesNotMatch(site, /\$\d|USD|NT\$|¥\d/)
   const bseqDocs = docs.en.slice(docs.en.indexOf("id: 'bseq-gating'"), docs.en.indexOf("id: 'cluster-update'"))
   assert.doesNotMatch(bseqDocs, /kernel|BgAlpha|MotionZ|binomial|Z threshold|formula/i)
+})
+
+test('site copy stays ODM-friendly and names V12', () => {
+  const pages = [
+    site,
+    readFileSync(new URL('../src/content/product.ts', import.meta.url), 'utf8'),
+    readFileSync(new URL('../src/pages/ProductPage.tsx', import.meta.url), 'utf8'),
+    readFileSync(new URL('../src/pages/DownloadPage.tsx', import.meta.url), 'utf8'),
+    readFileSync(new URL('../src/pages/SupportPage.tsx', import.meta.url), 'utf8'),
+    readFileSync(new URL('../index.html', import.meta.url), 'utf8'),
+  ].join('\n')
+  assert.match(pages, /KeisokuAI V12/)
+  assert.match(pages, /12\.0\.0/)
+  assert.doesNotMatch(pages, /Intel|Google Sheets|Milestone|Nx Witness|Microsoft|Visual C\+\+|TigerSTOR|TigerVision/i)
+  assert.doesNotMatch(pages, /KeisokuAI V11/)
 })

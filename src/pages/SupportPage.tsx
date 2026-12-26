@@ -30,24 +30,24 @@ export function SupportPage() {
   const checklist =
     lang === 'zh-TW'
       ? [
-          '作業系統與版本（Windows 11／10 x64，或 Ubuntu 24.04 LTS）',
-          '「狀態與授權」頁的 KeisokuAI 版本、硬體 ID、推論後端',
-          'data\\logs\\engine.log；USB 問題另附 go2rtc.log',
+          '作業系統與版本（Windows 11 x64，含 Nano Windows 11，或 Linux x86_64）',
+          '「授權／系統狀態」頁的 KeisokuAI 版本（V12／12.0.0）、硬體 ID、推論後端、單一埠模式',
+          'data\\logs\\engine.log；環境檢查請附 data\\logs\\check-env.txt；USB 問題另附 go2rtc.log',
           '攝影機類型：RTSP、ONVIF、USB、圖片或影片',
           '發生時間、操作步驟與畫面截圖',
         ]
       : lang === 'ja'
         ? [
-            'OS とバージョン（Windows 11／10 x64、または Ubuntu 24.04 LTS）',
-            '「状態・ライセンス」画面の KeisokuAI バージョン、ハードウェア ID、推論バックエンド',
-            'data\\logs\\engine.log。USB の問題では go2rtc.log も添付',
+            'OS とバージョン（Windows 11 x64。Nano Windows 11 を含む。または Linux x86_64）',
+            '「ライセンス／システム」画面の KeisokuAI バージョン（V12／12.0.0）、ハードウェア ID、推論バックエンド、単一ポートモード',
+            'data\\logs\\engine.log。環境確認では data\\logs\\check-env.txt、USB の問題では go2rtc.log も添付',
             'カメラ種別：RTSP、ONVIF、USB、画像、動画',
             '発生時刻、操作手順、スクリーンショット',
           ]
         : [
-            'Operating system and version (Windows 11/10 x64, or Ubuntu 24.04 LTS)',
-            'KeisokuAI version, Hardware ID, and inference backend from Status & license',
-            'data\\logs\\engine.log; add go2rtc.log for USB camera issues',
+            'Operating system and version (Windows 11 x64, including Nano Windows 11, or Linux x86_64)',
+            'KeisokuAI version (V12 / 12.0.0), Hardware ID, inference backend, and single-port mode from License / System',
+            'data\\logs\\engine.log; add data\\logs\\check-env.txt for environment checks and go2rtc.log for USB camera issues',
             'Camera type: RTSP, ONVIF, USB, image, or video',
             'Time of the problem, steps taken, and screenshots',
           ]

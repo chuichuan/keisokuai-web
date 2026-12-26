@@ -21,9 +21,10 @@ export function ProductPage() {
           </Link>
         </div>
         <ul className="hero-pills">
-          <li>Go + Intel OpenVINO</li>
-          <li>Windows & Ubuntu</li>
-          <li>CPU edge inference</li>
+          <li>Go + OpenVINO</li>
+          <li>Windows 11 & Linux</li>
+          <li>1 TCP port</li>
+          <li>22 live capsules</li>
           <li>30-day trial</li>
         </ul>
       </section>
@@ -33,6 +34,18 @@ export function ProductPage() {
         <div className="prose">
           {t.product.positioning.map((item) => (
             <p key={item}>{item}</p>
+          ))}
+        </div>
+      </section>
+
+      <section className="section">
+        <h2>{t.product.highlightsTitle}</h2>
+        <div className="card-grid two">
+          {t.product.highlights.map((item) => (
+            <article key={item.title} className="card">
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </article>
           ))}
         </div>
       </section>
