@@ -35,6 +35,14 @@ Create a GitHub Release on this repository and attach:
 
 The Download page reads `https://api.github.com/repos/chuichuan/keisokuai-web/releases`. If no release exists, it shows system requirements, the 30-day trial, and SHA256 verification commands.
 
+The same page also offers the 24-slide B2B sales presentation as static PDFs:
+
+- https://chuichuan.github.io/keisokuai-web/downloads/KeisokuAI_Sales_Deck_zh-TW.pdf
+- https://chuichuan.github.io/keisokuai-web/downloads/KeisokuAI_Sales_Deck_EN.pdf
+- https://chuichuan.github.io/keisokuai-web/downloads/KeisokuAI_Sales_Deck_JA.pdf
+
+Those files live in `public/downloads/` and are copied into the GitHub Pages build.
+
 ## Checks
 
 ```bash

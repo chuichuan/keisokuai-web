@@ -61,6 +61,13 @@ export type Messages = {
     assets: string
     checksum: string
     published: string
+    salesTitle: string
+    salesLead: string
+    salesMeta: string
+    salesDownload: string
+    salesZh: string
+    salesEn: string
+    salesJa: string
   }
 }
 
@@ -153,6 +160,13 @@ export const messages: Record<SiteLanguage, Messages> = {
       assets: '檔案',
       checksum: '校驗檔',
       published: '發布時間',
+      salesTitle: '產品介紹簡報',
+      salesLead: '下載 24 頁 B2B 簡報 PDF，提供繁體中文、English 與日本語版本。',
+      salesMeta: '24 頁 · PDF',
+      salesDownload: '下載 PDF',
+      salesZh: '繁體中文 PDF',
+      salesEn: 'English PDF',
+      salesJa: '日本語 PDF',
     },
   },
   en: {
@@ -243,6 +257,13 @@ export const messages: Record<SiteLanguage, Messages> = {
       assets: 'Assets',
       checksum: 'Checksums',
       published: 'Published',
+      salesTitle: 'Sales presentation',
+      salesLead: 'Download the 24-slide B2B presentation as a PDF in Traditional Chinese, English, or Japanese.',
+      salesMeta: '24 slides · PDF',
+      salesDownload: 'Download PDF',
+      salesZh: '繁體中文 PDF',
+      salesEn: 'English PDF',
+      salesJa: '日本語 PDF',
     },
   },
   ja: {
@@ -333,6 +354,13 @@ export const messages: Record<SiteLanguage, Messages> = {
       assets: 'ファイル',
       checksum: 'チェックサム',
       published: '公開日時',
+      salesTitle: '製品紹介資料',
+      salesLead: '24 ページの B2B 資料を、繁體中文・English・日本語の PDF でダウンロードできます。',
+      salesMeta: '24 ページ · PDF',
+      salesDownload: 'PDF をダウンロード',
+      salesZh: '繁體中文 PDF',
+      salesEn: 'English PDF',
+      salesJa: '日本語 PDF',
     },
   },
 }
