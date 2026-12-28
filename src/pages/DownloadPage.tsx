@@ -6,7 +6,7 @@ import { publicAssetUrl } from '../lib/assets'
 import { classifyAsset, pickLatestRelease, type GithubRelease } from '../lib/releases'
 
 const WIN_HASH = 'Get-FileHash .\\KeisokuAI_Setup.exe -Algorithm SHA256'
-const LINUX_HASH = 'sha256sum -c SHA256SUMS'
+const LINUX_HASH = 'sha256sum -c SHA256SUMS_Installers.txt'
 const CHECK_ENV = 'runtime\\keisokud.exe --check-env\nKeisokuAI.exe --check-env'
 
 export function DownloadPage() {
@@ -80,6 +80,60 @@ export function DownloadPage() {
       <h1>{t.dl.title}</h1>
       <p className="lead">{t.dl.lead}</p>
 
+      <section className="section download-package">
+        <article className="card download-card">
+          <p className="kicker">{t.dl.packageKicker}</p>
+          <h2>{t.dl.packageTitle}</h2>
+          <p className="muted">{t.dl.packageMeta}</p>
+          <p>
+            <a
+              className="btn primary"
+              href={siteConfig.downloadFolderUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t.dl.downloadCta}
+            </a>
+          </p>
+          <p className="download-url">
+            <span className="muted">{t.dl.downloadUrlLabel}</span>
+            <a href={siteConfig.downloadFolderUrl} target="_blank" rel="noopener noreferrer">
+              {siteConfig.downloadFolderUrl}
+            </a>
+          </p>
+
+          <div className="note access-note">
+            <h3>{t.dl.accessTitle}</h3>
+            <ul className="check-list">
+              <li>{t.dl.accessPrivate}</li>
+              <li>{t.dl.accessDenied}</li>
+              <li>{t.dl.accessRequest}</li>
+            </ul>
+          </div>
+
+          <h3>{t.dl.contentsTitle}</h3>
+          <ul className="asset-list">
+            <li>
+              <span>
+                {t.dl.windowsLabel}: <code>{siteConfig.windowsInstaller.name}</code>
+              </span>
+              <span className="muted">{siteConfig.windowsInstaller.sizeLabel}</span>
+            </li>
+            <li>
+              <span>
+                {t.dl.sha256Label}: <code className="hash">{siteConfig.windowsInstaller.sha256}</code>
+              </span>
+            </li>
+            <li>
+              <span>
+                {t.dl.checksumLabel}: <code>{siteConfig.checksumFile}</code>
+              </span>
+            </li>
+          </ul>
+          <p className="muted">{t.dl.linuxNote}</p>
+        </article>
+      </section>
+
       <section className="section sales-decks">
         <h2>{t.dl.salesTitle}</h2>
         <p className="muted">{t.dl.salesLead}</p>
@@ -101,13 +155,12 @@ export function DownloadPage() {
         </div>
       </section>
 
-      {status === 'loading' ? <p className="muted">{t.dl.loading}</p> : null}
-
       {status === 'ready' && latest ? (
         <section className="section">
-          <h2>
+          <h2>{t.dl.githubTitle}</h2>
+          <h3>
             {latest.name || latest.tag_name} <small>{latest.tag_name}</small>
-          </h2>
+          </h3>
           {latest.published_at ? (
             <p className="muted">
               {t.dl.published}: {new Date(latest.published_at).toLocaleString()}
@@ -139,18 +192,6 @@ export function DownloadPage() {
               ))}
             </ul>
           ) : null}
-        </section>
-      ) : null}
-
-      {status === 'empty' || status === 'error' ? (
-        <section className="section empty-state">
-          <h2>{t.dl.emptyTitle}</h2>
-          <p>{status === 'error' ? t.dl.rateLimit : t.dl.emptyLead}</p>
-          <p>
-            <a className="btn primary" href={siteConfig.githubReleasesUrl} target="_blank" rel="noreferrer">
-              {t.dl.releasesCta}
-            </a>
-          </p>
         </section>
       ) : null}
 
