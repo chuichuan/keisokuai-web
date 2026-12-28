@@ -27,13 +27,24 @@ Edit `src/config/site.ts` and set `supportEmail` to the public support address. 
 
 ## Publish installers
 
-Create a GitHub Release on this repository and attach:
+The Download page lists the current KeisokuAI V12.0 Unrestricted Dev Build (4th Edition, commit `6d707e2`, 2026-12-27) from a private Google Drive folder:
+
+https://drive.google.com/drive/folders/1D_8sxWU_ajSim4lM6Fq2rvica5s5lYTe
+
+That folder currently includes:
+
+- Windows 10/11 / Nano Windows 11 64-bit installer: `KeisokuAI_Setup.exe` (164.2 MB, SHA256 `2fe907e8a2994cc23b16186fb5ed7039c980e7b38d9702e7523c38900007a1bd`)
+- Checksum list: `SHA256SUMS_Installers.txt`
+
+Linux x64 packages (`KeisokuAI-6d707e2-linux-x64.tar.gz`, `keisokuai_6d707e2_amd64.deb`) are provided in the same folder once added or upon request. The folder is restricted: visitors without prior email authorization see Google Drive's access request screen and must be authorized by the owner.
+
+A GitHub Release on this repository can still attach:
 
 - Windows: `KeisokuAI_Setup.exe` (12.0.0, default folder `C:\KeisokuAIV12`) and the portable package
 - Linux: `keisokuai_<version>_amd64.deb` and `KeisokuAI-<version>-linux-x64.tar.gz`
 - `SHA256SUMS`
 
-The Download page reads `https://api.github.com/repos/chuichuan/keisokuai-web/releases`. If no release exists, it shows system requirements, the 30-day trial, and SHA256 verification commands.
+The Download page also reads `https://api.github.com/repos/chuichuan/keisokuai-web/releases` and lists public assets when a release exists.
 
 The same page also offers the 24-slide B2B sales presentation as static PDFs:
 

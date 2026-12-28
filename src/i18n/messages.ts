@@ -57,6 +57,7 @@ export type Messages = {
     emptyLead: string
     rateLimit: string
     releasesCta: string
+    githubTitle: string
     requirementsTitle: string
     trialTitle: string
     verifyTitle: string
@@ -71,6 +72,20 @@ export type Messages = {
     salesZh: string
     salesEn: string
     salesJa: string
+    packageKicker: string
+    packageTitle: string
+    packageMeta: string
+    downloadCta: string
+    downloadUrlLabel: string
+    accessTitle: string
+    accessPrivate: string
+    accessDenied: string
+    accessRequest: string
+    contentsTitle: string
+    windowsLabel: string
+    checksumLabel: string
+    sha256Label: string
+    linuxNote: string
   }
 }
 
@@ -180,12 +195,13 @@ export const messages: Record<SiteLanguage, Messages> = {
     },
     dl: {
       title: '下載',
-      lead: '從 GitHub Releases 取得 KeisokuAI V12（12.0.0）Windows 與 Linux 安裝檔、版本說明與 SHA256SUMS。',
-      loading: '正在讀取已發布版本…',
-      emptyTitle: '尚未發布安裝檔',
-      emptyLead: '目前沒有公開的 GitHub Release。安裝檔上架後，本頁會列出 Windows 與 Linux 資產。',
-      rateLimit: 'GitHub API 暫時無法使用或已達速率限制。請改開 Releases 頁面查看。',
+      lead: '下載 KeisokuAI V12.0 開發無限制版（第 4 版，commit 6d707e2，2026-12-27）。安裝檔放在私人 Google Drive 資料夾，需先取得授權。',
+      loading: '正在讀取公開 GitHub Releases…',
+      emptyTitle: '目前沒有公開的 GitHub Release',
+      emptyLead: '公開 GitHub Releases 尚未上架安裝檔。請使用上方的私人下載資料夾。',
+      rateLimit: 'GitHub API 暫時無法使用或已達速率限制。請改用上方下載資料夾，或開啟 Releases 頁面查看。',
       releasesCta: '開啟 GitHub Releases',
+      githubTitle: '公開 GitHub Releases',
       requirementsTitle: '系統需求',
       trialTitle: '30 天試用',
       verifyTitle: 'SHA256 校驗',
@@ -200,6 +216,20 @@ export const messages: Record<SiteLanguage, Messages> = {
       salesZh: '繁體中文 PDF',
       salesEn: 'English PDF',
       salesJa: '日本語 PDF',
+      packageKicker: '目前可下載版本',
+      packageTitle: 'KeisokuAI V12.0 開發無限制版（第 4 版）',
+      packageMeta: 'V12.0.0 · 6d707e2 · 2026-12-27 · 開發無限制版',
+      downloadCta: '開啟下載資料夾',
+      downloadUrlLabel: '下載連結',
+      accessTitle: '存取權說明',
+      accessPrivate: '此為私人／受限的 Google Drive 資料夾。',
+      accessDenied: '尚未以電子郵件授權的訪客，會看到 Google Drive 的「需要存取權」畫面。',
+      accessRequest: '下載前請先透過該畫面的「要求存取權」，或經由本站支援管道提出申請，並由擁有者以電子郵件明確授權。',
+      contentsTitle: '資料夾內容',
+      windowsLabel: 'Windows 10/11／Nano Windows 11 64 位元安裝程式',
+      checksumLabel: '校驗清單',
+      sha256Label: 'SHA256',
+      linuxNote: 'Linux x64 套件（KeisokuAI-6d707e2-linux-x64.tar.gz、keisokuai_6d707e2_amd64.deb）會在加入後，或依申請提供於同一資料夾。',
     },
   },
   en: {
@@ -307,12 +337,13 @@ export const messages: Record<SiteLanguage, Messages> = {
     },
     dl: {
       title: 'Downloads',
-      lead: 'Published KeisokuAI V12 (12.0.0) Windows and Linux installers, release notes, and SHA256SUMS from GitHub Releases.',
-      loading: 'Loading published releases…',
-      emptyTitle: 'No installer published yet',
-      emptyLead: 'There is no public GitHub Release yet. When installers are published, this page will list the Windows and Linux assets.',
-      rateLimit: 'The GitHub API is unavailable or rate-limited. Open the Releases page instead.',
+      lead: 'Download KeisokuAI V12.0 Unrestricted Dev Build (4th Edition, commit 6d707e2, 2026-12-27). The installers live in a private Google Drive folder and require prior authorization.',
+      loading: 'Loading public GitHub Releases…',
+      emptyTitle: 'No public GitHub Release yet',
+      emptyLead: 'Public GitHub Releases do not list installers yet. Use the private download folder above.',
+      rateLimit: 'The GitHub API is unavailable or rate-limited. Use the download folder above, or open the Releases page.',
       releasesCta: 'Open GitHub Releases',
+      githubTitle: 'Public GitHub Releases',
       requirementsTitle: 'System requirements',
       trialTitle: '30-day trial',
       verifyTitle: 'SHA256 verification',
@@ -327,6 +358,20 @@ export const messages: Record<SiteLanguage, Messages> = {
       salesZh: '繁體中文 PDF',
       salesEn: 'English PDF',
       salesJa: '日本語 PDF',
+      packageKicker: 'Current download',
+      packageTitle: 'KeisokuAI V12.0 Unrestricted Dev Build (4th Edition)',
+      packageMeta: 'V12.0.0 · 6d707e2 · 2026-12-27 · Unrestricted Dev Build',
+      downloadCta: 'Open download folder',
+      downloadUrlLabel: 'Download link',
+      accessTitle: 'Access policy',
+      accessPrivate: 'This is a private / restricted Google Drive folder.',
+      accessDenied: 'Anyone without prior email authorization will see Google Drive\'s "You need access" screen.',
+      accessRequest: 'To download, first request access with Google Drive\'s Request Access control or through Support, then wait until the owner authorizes your email address.',
+      contentsTitle: 'Folder contents',
+      windowsLabel: 'Windows 10/11 / Nano Windows 11 64-bit installer',
+      checksumLabel: 'Checksum list',
+      sha256Label: 'SHA256',
+      linuxNote: 'Linux x64 packages (KeisokuAI-6d707e2-linux-x64.tar.gz and keisokuai_6d707e2_amd64.deb) are available in the same folder once added, or upon request.',
     },
   },
   ja: {
@@ -434,12 +479,13 @@ export const messages: Record<SiteLanguage, Messages> = {
     },
     dl: {
       title: 'ダウンロード',
-      lead: 'GitHub Releases から KeisokuAI V12（12.0.0）の Windows / Linux インストーラー、リリースノート、SHA256SUMS を取得します。',
-      loading: '公開済みリリースを読み込んでいます…',
-      emptyTitle: 'インストーラーはまだ公開されていません',
-      emptyLead: '公開中の GitHub Release はありません。インストーラーが公開されると、このページに Windows と Linux の資産が表示されます。',
-      rateLimit: 'GitHub API が利用できないか、レート制限に達しています。Releases ページをご確認ください。',
+      lead: 'KeisokuAI V12.0 開発向け無制限版（第 4 版、commit 6d707e2、2026-12-27）をダウンロードできます。インストーラーは非公開の Google Drive フォルダーにあり、事前の許可が必要です。',
+      loading: '公開 GitHub Releases を読み込んでいます…',
+      emptyTitle: '公開 GitHub Release はまだありません',
+      emptyLead: '公開 GitHub Releases にはまだインストーラーがありません。上の非公開ダウンロードフォルダーをご利用ください。',
+      rateLimit: 'GitHub API が利用できないか、レート制限に達しています。上のダウンロードフォルダー、または Releases ページをご確認ください。',
       releasesCta: 'GitHub Releases を開く',
+      githubTitle: '公開 GitHub Releases',
       requirementsTitle: '動作環境',
       trialTitle: '30 日間の試用',
       verifyTitle: 'SHA256 の確認',
@@ -454,6 +500,20 @@ export const messages: Record<SiteLanguage, Messages> = {
       salesZh: '繁體中文 PDF',
       salesEn: 'English PDF',
       salesJa: '日本語 PDF',
+      packageKicker: '現在ダウンロードできる版',
+      packageTitle: 'KeisokuAI V12.0 開発向け無制限版（第 4 版）',
+      packageMeta: 'V12.0.0 · 6d707e2 · 2026-12-27 · 開発向け無制限版',
+      downloadCta: 'ダウンロードフォルダーを開く',
+      downloadUrlLabel: 'ダウンロードリンク',
+      accessTitle: 'アクセス権について',
+      accessPrivate: 'このフォルダーは非公開／制限付きの Google Drive フォルダーです。',
+      accessDenied: '事前にメールで許可されていない場合、Google Drive の「アクセスが必要です」画面が表示されます。',
+      accessRequest: 'ダウンロードするには、その画面の「アクセスをリクエスト」、またはサポート経由で申請し、所有者がメールアドレスを明示的に許可する必要があります。',
+      contentsTitle: 'フォルダーの内容',
+      windowsLabel: 'Windows 10/11／Nano Windows 11 64 ビットインストーラー',
+      checksumLabel: 'チェックサム一覧',
+      sha256Label: 'SHA256',
+      linuxNote: 'Linux x64 パッケージ（KeisokuAI-6d707e2-linux-x64.tar.gz、keisokuai_6d707e2_amd64.deb）は、追加後または申請に応じて同じフォルダーで提供します。',
     },
   },
 }
