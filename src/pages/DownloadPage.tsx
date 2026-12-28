@@ -155,8 +155,6 @@ export function DownloadPage() {
         </div>
       </section>
 
-      {status === 'loading' ? <p className="muted">{t.dl.loading}</p> : null}
-
       {status === 'ready' && latest ? (
         <section className="section">
           <h2>{t.dl.githubTitle}</h2>
@@ -194,18 +192,6 @@ export function DownloadPage() {
               ))}
             </ul>
           ) : null}
-        </section>
-      ) : null}
-
-      {status === 'empty' || status === 'error' ? (
-        <section className="section empty-state">
-          <h2>{t.dl.emptyTitle}</h2>
-          <p>{status === 'error' ? t.dl.rateLimit : t.dl.emptyLead}</p>
-          <p>
-            <a className="btn" href={siteConfig.githubReleasesUrl} target="_blank" rel="noopener noreferrer">
-              {t.dl.releasesCta}
-            </a>
-          </p>
         </section>
       ) : null}
 

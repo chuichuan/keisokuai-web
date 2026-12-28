@@ -44,7 +44,7 @@ A GitHub Release on this repository can still attach:
 - Linux: `keisokuai_<version>_amd64.deb` and `KeisokuAI-<version>-linux-x64.tar.gz`
 - `SHA256SUMS`
 
-The Download page also reads `https://api.github.com/repos/chuichuan/keisokuai-web/releases` and lists public assets when a release exists.
+The Download page also reads `https://api.github.com/repos/chuichuan/keisokuai-web/releases` and lists public assets when a release exists. If no public release exists, the page still shows the private download folder, sales PDFs, system requirements, the 30-day trial, and SHA256 verification commands.
 
 The same page also offers the 24-slide B2B sales presentation as static PDFs:
 

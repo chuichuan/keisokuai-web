@@ -34,6 +34,7 @@ test('download page exposes the folder link with a safe external target', () => 
   assert.match(page, /t\.dl\.accessRequest/)
   assert.match(page, /siteConfig\.windowsInstaller\.sha256/)
   assert.match(page, /SHA256SUMS_Installers\.txt/)
+  assert.doesNotMatch(page, /emptyTitle|emptyLead|尚未發布安裝檔|No installer published yet/)
   assert.doesNotMatch(page, banned)
 })
 
