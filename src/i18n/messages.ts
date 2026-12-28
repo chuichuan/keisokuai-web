@@ -52,11 +52,6 @@ export type Messages = {
   dl: {
     title: string
     lead: string
-    loading: string
-    emptyTitle: string
-    emptyLead: string
-    rateLimit: string
-    releasesCta: string
     githubTitle: string
     requirementsTitle: string
     trialTitle: string
@@ -196,11 +191,6 @@ export const messages: Record<SiteLanguage, Messages> = {
     dl: {
       title: '下載',
       lead: '下載 KeisokuAI V12.0 開發無限制版（第 4 版，commit 6d707e2，2026-12-27）。安裝檔放在私人 Google Drive 資料夾，需先取得授權。',
-      loading: '正在讀取公開 GitHub Releases…',
-      emptyTitle: '目前沒有公開的 GitHub Release',
-      emptyLead: '公開 GitHub Releases 尚未上架安裝檔。請使用上方的私人下載資料夾。',
-      rateLimit: 'GitHub API 暫時無法使用或已達速率限制。請改用上方下載資料夾，或開啟 Releases 頁面查看。',
-      releasesCta: '開啟 GitHub Releases',
       githubTitle: '公開 GitHub Releases',
       requirementsTitle: '系統需求',
       trialTitle: '30 天試用',
@@ -338,11 +328,6 @@ export const messages: Record<SiteLanguage, Messages> = {
     dl: {
       title: 'Downloads',
       lead: 'Download KeisokuAI V12.0 Unrestricted Dev Build (4th Edition, commit 6d707e2, 2026-12-27). The installers live in a private Google Drive folder and require prior authorization.',
-      loading: 'Loading public GitHub Releases…',
-      emptyTitle: 'No public GitHub Release yet',
-      emptyLead: 'Public GitHub Releases do not list installers yet. Use the private download folder above.',
-      rateLimit: 'The GitHub API is unavailable or rate-limited. Use the download folder above, or open the Releases page.',
-      releasesCta: 'Open GitHub Releases',
       githubTitle: 'Public GitHub Releases',
       requirementsTitle: 'System requirements',
       trialTitle: '30-day trial',
@@ -480,11 +465,6 @@ export const messages: Record<SiteLanguage, Messages> = {
     dl: {
       title: 'ダウンロード',
       lead: 'KeisokuAI V12.0 開発向け無制限版（第 4 版、commit 6d707e2、2026-12-27）をダウンロードできます。インストーラーは非公開の Google Drive フォルダーにあり、事前の許可が必要です。',
-      loading: '公開 GitHub Releases を読み込んでいます…',
-      emptyTitle: '公開 GitHub Release はまだありません',
-      emptyLead: '公開 GitHub Releases にはまだインストーラーがありません。上の非公開ダウンロードフォルダーをご利用ください。',
-      rateLimit: 'GitHub API が利用できないか、レート制限に達しています。上のダウンロードフォルダー、または Releases ページをご確認ください。',
-      releasesCta: 'GitHub Releases を開く',
       githubTitle: '公開 GitHub Releases',
       requirementsTitle: '動作環境',
       trialTitle: '30 日間の試用',
