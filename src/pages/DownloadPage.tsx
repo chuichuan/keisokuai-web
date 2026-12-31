@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { CodeBlock } from '../components/CodeBlock'
 import { siteConfig } from '../config/site'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -131,6 +132,16 @@ export function DownloadPage() {
             </li>
           </ul>
           <p className="muted">{t.dl.linuxNote}</p>
+        </article>
+      </section>
+
+      <section className="section">
+        <article className="card known-issues-link-card">
+          <h2>{t.nav.knownIssues}</h2>
+          <p>{t.dl.knownIssuesLead}</p>
+          <Link className="btn primary" to="/known-issues">
+            {t.dl.knownIssuesCta}
+          </Link>
         </article>
       </section>
 

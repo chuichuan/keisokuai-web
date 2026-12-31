@@ -1,7 +1,8 @@
 import type { SiteLanguage } from '../config/site'
+import type { KnownIssueCategory, KnownIssueConfirmedOn, KnownIssueSeverity } from '../data/knownIssues'
 
 export type Messages = {
-  nav: { product: string; docs: string; wiki: string; support: string; dl: string }
+  nav: { product: string; docs: string; wiki: string; knownIssues: string; support: string; dl: string }
   common: {
     copy: string
     copied: string
@@ -48,6 +49,35 @@ export type Messages = {
     checklistTitle: string
     secretsTitle: string
     secrets: string[]
+    knownIssuesTitle: string
+    knownIssuesLead: string
+    knownIssuesCta: string
+  }
+  knownIssues: {
+    kicker: string
+    title: string
+    lead: string
+    appliesTo: string
+    noteAccumulated: string
+    noteFixes: string
+    noteUntested: string
+    summaryTitle: string
+    all: string
+    search: string
+    filterSeverity: string
+    filterCategory: string
+    showing: string
+    colId: string
+    colSeverity: string
+    colCategory: string
+    colConfirmed: string
+    colStatus: string
+    colSummary: string
+    statusOpen: string
+    fixedIn: string
+    severity: Record<KnownIssueSeverity, string>
+    category: Record<KnownIssueCategory, string>
+    confirmedOn: Record<KnownIssueConfirmedOn, string>
   }
   dl: {
     title: string
@@ -81,12 +111,14 @@ export type Messages = {
     checksumLabel: string
     sha256Label: string
     linuxNote: string
+    knownIssuesCta: string
+    knownIssuesLead: string
   }
 }
 
 export const messages: Record<SiteLanguage, Messages> = {
   'zh-TW': {
-    nav: { product: '產品介紹', docs: '說明書', wiki: '知識庫', support: '支援', dl: '下載' },
+    nav: { product: '產品介紹', docs: '說明書', wiki: '知識庫', knownIssues: '已知問題', support: '支援', dl: '下載' },
     common: {
       copy: '複製',
       copied: '已複製',
@@ -187,6 +219,49 @@ export const messages: Record<SiteLanguage, Messages> = {
         '請勿傳送 data 資料夾中除 engine.log 以外的檔案。',
         '攝影機帳密請只放在產品欄位中，不要寫進網址或 Issue。',
       ],
+      knownIssuesTitle: '已知問題',
+      knownIssuesLead: 'V12.0 開發無限制版（第 4 版，6d707e2）目前公開 56 項已知問題，清單會持續更新。回報前請先對過這份清單。',
+      knownIssuesCta: '查看已知問題（56 項，持續更新中）',
+    },
+    knownIssues: {
+      kicker: 'KeisokuAI V12.0 · 6d707e2',
+      title: '已知問題',
+      lead: '這份清單整理 KeisokuAI V12.0 開發無限制版（第 4 版）目前已知、且適合公開的問題。',
+      appliesTo: '適用版本',
+      noteAccumulated: '本清單累積自自動化完整功能測試，以及一台 Windows 實機測試。',
+      noteFixes: '修正會在後續更新提供；目前項目狀態為未修正。',
+      noteUntested: '尚有兩塊未測：開發版上的線上更新／回復，以及部分串流路徑。',
+      summaryTitle: '依嚴重度統計',
+      all: '全部',
+      search: '搜尋編號、分類或說明',
+      filterSeverity: '依嚴重度篩選',
+      filterCategory: '依分類篩選',
+      showing: '顯示 {count} / {total} 項',
+      colId: '編號',
+      colSeverity: '嚴重度',
+      colCategory: '分類',
+      colConfirmed: '確認環境',
+      colStatus: '狀態',
+      colSummary: '說明',
+      statusOpen: '未修正',
+      fixedIn: '已於 {version} 修正',
+      severity: { Critical: '嚴重', High: '高', Medium: '中', Low: '低' },
+      category: {
+        Packaging: '包裝與發行',
+        Docs: '文件',
+        UX: '使用體驗',
+        'Not testable': '無法測試',
+        i18n: '多語',
+        'Test gap': '測試缺口',
+        Bug: '錯誤',
+        Security: '安全性',
+        Performance: '效能',
+      },
+      confirmedOn: {
+        vm: '自動化測試環境',
+        'windows-real': 'Windows 實機',
+        both: '兩者皆有',
+      },
     },
     dl: {
       title: '下載',
@@ -220,10 +295,12 @@ export const messages: Record<SiteLanguage, Messages> = {
       checksumLabel: '校驗清單',
       sha256Label: 'SHA256',
       linuxNote: 'Linux x64 套件（KeisokuAI-6d707e2-linux-x64.tar.gz、keisokuai_6d707e2_amd64.deb）會在加入後，或依申請提供於同一資料夾。',
+      knownIssuesCta: '已知問題（56 項，持續更新中）',
+      knownIssuesLead: '下載前請先查看此版本的公開已知問題。修正會在後續更新提供。',
     },
   },
   en: {
-    nav: { product: 'Product', docs: 'Docs', wiki: 'Wiki', support: 'Support', dl: 'DL' },
+    nav: { product: 'Product', docs: 'Docs', wiki: 'Wiki', knownIssues: 'Known Issues', support: 'Support', dl: 'DL' },
     common: {
       copy: 'Copy',
       copied: 'Copied',
@@ -324,6 +401,50 @@ export const messages: Record<SiteLanguage, Messages> = {
         'Do not send files from the data folder other than engine.log.',
         'Keep camera credentials in the product fields, not in URLs or issues.',
       ],
+      knownIssuesTitle: 'Known issues',
+      knownIssuesLead:
+        'The V12.0 Unrestricted Dev Build (4th Edition, 6d707e2) currently lists 56 public known issues. The list is updated as testing continues. Check it before filing a report.',
+      knownIssuesCta: 'View known issues (56 items, still updating)',
+    },
+    knownIssues: {
+      kicker: 'KeisokuAI V12.0 · 6d707e2',
+      title: 'Known Issues',
+      lead: 'This list covers currently known, public-safe issues for KeisokuAI V12.0 Unrestricted Dev Build (4th Edition).',
+      appliesTo: 'Applies to',
+      noteAccumulated: 'This list is accumulated from automated full-feature testing and a real Windows laptop test.',
+      noteFixes: 'Fixes will be released in a later update. Items are currently open.',
+      noteUntested: 'Two areas are not yet tested: online update and rollback on the Dev build, and some streaming paths.',
+      summaryTitle: 'Counts by severity',
+      all: 'All',
+      search: 'Search ID, category, or summary',
+      filterSeverity: 'Filter by severity',
+      filterCategory: 'Filter by category',
+      showing: 'Showing {count} of {total}',
+      colId: 'ID',
+      colSeverity: 'Severity',
+      colCategory: 'Category',
+      colConfirmed: 'Confirmed on',
+      colStatus: 'Status',
+      colSummary: 'Summary',
+      statusOpen: 'Open',
+      fixedIn: 'Fixed in {version}',
+      severity: { Critical: 'Critical', High: 'High', Medium: 'Medium', Low: 'Low' },
+      category: {
+        Packaging: 'Packaging',
+        Docs: 'Docs',
+        UX: 'UX',
+        'Not testable': 'Not testable',
+        i18n: 'i18n',
+        'Test gap': 'Test gap',
+        Bug: 'Bug',
+        Security: 'Security',
+        Performance: 'Performance',
+      },
+      confirmedOn: {
+        vm: 'VM',
+        'windows-real': 'Windows real machine',
+        both: 'Both',
+      },
     },
     dl: {
       title: 'Downloads',
@@ -357,10 +478,12 @@ export const messages: Record<SiteLanguage, Messages> = {
       checksumLabel: 'Checksum list',
       sha256Label: 'SHA256',
       linuxNote: 'Linux x64 packages (KeisokuAI-6d707e2-linux-x64.tar.gz and keisokuai_6d707e2_amd64.deb) are available in the same folder once added, or upon request.',
+      knownIssuesCta: 'Known issues (56 items, still updating)',
+      knownIssuesLead: 'Review the public known issues for this build before downloading. Fixes will ship in a later update.',
     },
   },
   ja: {
-    nav: { product: '製品紹介', docs: '説明書', wiki: 'ナレッジ', support: 'サポート', dl: 'ダウンロード' },
+    nav: { product: '製品紹介', docs: '説明書', wiki: 'ナレッジ', knownIssues: '既知の問題', support: 'サポート', dl: 'ダウンロード' },
     common: {
       copy: 'コピー',
       copied: 'コピーしました',
@@ -461,6 +584,50 @@ export const messages: Record<SiteLanguage, Messages> = {
         'data フォルダーからは engine.log 以外のファイルを送らないでください。',
         'カメラの認証情報は製品の入力欄に入れ、URL や Issue には書かないでください。',
       ],
+      knownIssuesTitle: '既知の問題',
+      knownIssuesLead:
+        'V12.0 開発向け無制限版（第 4 版、6d707e2）では、現在 56 件の既知の問題を公開しています。一覧は継続して更新します。報告の前に確認してください。',
+      knownIssuesCta: '既知の問題を見る（56 件、継続更新中）',
+    },
+    knownIssues: {
+      kicker: 'KeisokuAI V12.0 · 6d707e2',
+      title: '既知の問題',
+      lead: 'KeisokuAI V12.0 開発向け無制限版（第 4 版）について、現時点で公開できる既知の問題です。',
+      appliesTo: '対象バージョン',
+      noteAccumulated: 'この一覧は、自動の全機能テストと Windows 実機テストの結果を積み上げたものです。',
+      noteFixes: '修正は今後の更新で提供します。現在の項目は未修正です。',
+      noteUntested: '未確認の範囲が 2 つあります。開発版でのオンライン更新／ロールバックと、一部のストリーミング経路です。',
+      summaryTitle: '深刻度ごとの件数',
+      all: 'すべて',
+      search: '番号、分類、説明を検索',
+      filterSeverity: '深刻度で絞り込む',
+      filterCategory: '分類で絞り込む',
+      showing: '{total} 件中 {count} 件を表示',
+      colId: '番号',
+      colSeverity: '深刻度',
+      colCategory: '分類',
+      colConfirmed: '確認環境',
+      colStatus: '状態',
+      colSummary: '説明',
+      statusOpen: '未修正',
+      fixedIn: '{version} で修正済み',
+      severity: { Critical: '重大', High: '高', Medium: '中', Low: '低' },
+      category: {
+        Packaging: 'パッケージ',
+        Docs: '文書',
+        UX: '操作性',
+        'Not testable': '未検証',
+        i18n: '多言語',
+        'Test gap': 'テスト不足',
+        Bug: '不具合',
+        Security: 'セキュリティ',
+        Performance: '性能',
+      },
+      confirmedOn: {
+        vm: '自動テスト環境',
+        'windows-real': 'Windows 実機',
+        both: '両方',
+      },
     },
     dl: {
       title: 'ダウンロード',
@@ -494,6 +661,8 @@ export const messages: Record<SiteLanguage, Messages> = {
       checksumLabel: 'チェックサム一覧',
       sha256Label: 'SHA256',
       linuxNote: 'Linux x64 パッケージ（KeisokuAI-6d707e2-linux-x64.tar.gz、keisokuai_6d707e2_amd64.deb）は、追加後または申請に応じて同じフォルダーで提供します。',
+      knownIssuesCta: '既知の問題（56 件、継続更新中）',
+      knownIssuesLead: 'ダウンロード前に、この版の公開済み既知の問題を確認してください。修正は今後の更新で提供します。',
     },
   },
 }
