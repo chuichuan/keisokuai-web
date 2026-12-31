@@ -269,6 +269,8 @@ td, th { overflow-wrap: anywhere; }
 .status-badge.open { color: var(--warn); border-color: rgba(240, 180, 41, 0.45); }
 .status-badge.fixed { color: #041018; background: var(--ok); border-color: transparent; }
 .known-issues-table th { white-space: nowrap; }
+.known-issues-table td code { white-space: nowrap; }
+.known-issues-table .status-badge { white-space: normal; }
 .known-issues-cards { display: none; }
 .known-issue-card { display: flex; flex-direction: column; gap: 8px; }
 .known-issue-card-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }

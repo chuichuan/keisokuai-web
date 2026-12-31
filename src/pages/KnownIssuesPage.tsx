@@ -88,7 +88,7 @@ export function KnownIssuesPage() {
       </section>
 
       <section className="section">
-        <h2>{t.knownIssues.summaryTitle}</h2>
+        <h2>{t.knownIssues.summaryStatus}</h2>
         <div className="status-bar" role="group" aria-label={t.knownIssues.summaryStatus}>
           <button
             type="button"
@@ -115,6 +115,7 @@ export function KnownIssuesPage() {
             <span>{t.knownIssues.statusFixed}</span>
           </button>
         </div>
+        <h2>{t.knownIssues.summaryTitle}</h2>
         <div className="severity-bar" role="group" aria-label={t.knownIssues.summaryTitle}>
           <button
             type="button"
