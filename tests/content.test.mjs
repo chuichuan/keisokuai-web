@@ -114,6 +114,8 @@ test('site copy stays ODM-friendly and names V12', () => {
     readFileSync(new URL('../src/pages/ProductPage.tsx', import.meta.url), 'utf8'),
     readFileSync(new URL('../src/pages/DownloadPage.tsx', import.meta.url), 'utf8'),
     readFileSync(new URL('../src/pages/SupportPage.tsx', import.meta.url), 'utf8'),
+    readFileSync(new URL('../src/pages/KnownIssuesPage.tsx', import.meta.url), 'utf8'),
+    readFileSync(new URL('../src/data/knownIssues.ts', import.meta.url), 'utf8'),
     readFileSync(new URL('../index.html', import.meta.url), 'utf8'),
   ].join('\n')
   assert.match(pages, /KeisokuAI V12/)

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { siteConfig } from '../config/site'
 import { useLanguage } from '../i18n/LanguageContext'
 
@@ -56,6 +57,16 @@ export function SupportPage() {
     <div className="page narrow">
       <h1>{t.support.title}</h1>
       <p className="lead">{t.support.lead}</p>
+
+      <section className="section">
+        <article className="card known-issues-link-card">
+          <h2>{t.support.knownIssuesTitle}</h2>
+          <p>{t.support.knownIssuesLead}</p>
+          <Link className="btn primary" to="/known-issues">
+            {t.support.knownIssuesCta}
+          </Link>
+        </article>
+      </section>
 
       <section className="section">
         <h2>{t.support.workflowTitle}</h2>

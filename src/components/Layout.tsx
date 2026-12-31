@@ -17,6 +17,7 @@ export function Layout() {
     { to: '/', label: t.nav.product, end: true },
     { to: '/docs', label: t.nav.docs },
     { to: '/wiki', label: t.nav.wiki },
+    { to: '/known-issues', label: t.nav.knownIssues },
     { to: '/support', label: t.nav.support },
     { to: '/dl', label: t.nav.dl },
   ]

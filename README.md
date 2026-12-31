@@ -1,6 +1,6 @@
 # KeisokuAI Official Website
 
-Product, Docs, Wiki, Support, and Downloads for KeisokuAI V12 (12.0.0). The site is a static Vite + React app intended for GitHub Pages:
+Product, Docs, Wiki, Known Issues, Support, and Downloads for KeisokuAI V12 (12.0.0). The site is a static Vite + React app intended for GitHub Pages:
 
 https://chuichuan.github.io/keisokuai-web/
 
@@ -19,7 +19,13 @@ The default Vite base path is `/keisokuai-web/`. For a custom domain, set `VITE_
 2. Set **Source** to **GitHub Actions**.
 3. Push to `main`, or run the **Deploy GitHub Pages** workflow manually.
 
-The workflow builds the site and publishes `dist/` with `actions/configure-pages`, `actions/upload-pages-artifact`, and `actions/deploy-pages`. Hash routing plus `404.html` keep `/`, `/docs`, `/wiki`, `/support`, and `/dl` working on GitHub Pages.
+The workflow builds the site and publishes `dist/` with `actions/configure-pages`, `actions/upload-pages-artifact`, and `actions/deploy-pages`. Hash routing plus `404.html` keep `/`, `/docs`, `/wiki`, `/known-issues`, `/support`, and `/dl` working on GitHub Pages.
+
+## Known issues
+
+Public Known Issues for the current V12.0 Unrestricted Dev Build (4th Edition, commit `6d707e2`, 2026-12-27) live in `src/data/knownIssues.ts`. Keep only public-safe fields: `id`, `severity`, `category`, `status`, `confirmedOn`, `appliesTo`, localized `public` summaries, and optional `fixedIn`. Do not add internal titles, source paths, reproduction steps, or contact addresses.
+
+To mark an item fixed in a later release, set `status: 'fixed'` and `fixedIn` to the release label (for example `v12.0.1`). The Known Issues page then shows a **Fixed in vX** badge.
 
 ## Support email
 
