@@ -12,6 +12,7 @@ const site = readFileSync(new URL('../src/config/site.ts', import.meta.url), 'ut
 
 const ids = [...data.matchAll(/id: '((?:KI|WIN)-\d+)'/g)].map((match) => match[1])
 const summaries = [...data.matchAll(/public:\s*\{([\s\S]*?)\n    \}/g)].map((match) => match[1])
+const itemsBlock = data.slice(data.indexOf('export const knownIssues:'))
 
 const bannedCompanies =
   /BreathFocus|Intel|Google|Microsoft|OpenVINO|Nx Witness|Milestone|TigerSTOR|TigerVision|Visual C\+\+|GitHub|Amazon|NVIDIA|AMD/i
@@ -19,7 +20,18 @@ const sourcePathLeak =
   /internal\/|src\/|`[^`]+`|GET \/[A-Za-z]|\/api\/|[A-Za-z]:\\|\\\\[A-Za-z]|[A-Za-z0-9_./-]+\.(?:go|ts|tsx|py|json|md|exe|dll)\b/i
 const emailLeak = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i
 const sensitiveLeak =
-  /unlimited trial|不限時|期限が付かない|沒有到期|trial can|bypass|exploit|unsigned|數位簽章|デジタル署名|password file|密碼檔|パスワードファイル|30-day trial|試用 30|試用日数|license major|授權主版本|ライセンスの主番号|unencrypted|未加密|非暗号|third-party|第三方|外部部品|development-only package|開發工具鏈|開発用部品/i
+  /unlimited trial|不限時|期限が付かない|沒有到期|trial can|bypass|exploit|unsigned|數位簽章|デジタル署名|password file|密碼檔|パスワードファイル|30-day trial|試用 30|試用日数|license major|授權主版本|ライセンスの主番号|unencrypted|未加密|非暗号|third-party|第三方|外部部品|development-only package|開發工具鏈|開発用部品|Authenticode|cluster_disabled|signtool|KEISOKU_SIGN_CERT/i
+
+const openIds = ['KI-021', 'KI-029', 'KI-031', 'KI-033', 'WIN-004', 'WIN-008', 'WIN-020']
+const openReasons = {
+  'KI-021': 'by-design',
+  'KI-029': 'by-design',
+  'KI-031': 'by-design',
+  'KI-033': 'by-design',
+  'WIN-004': 'model-limitation',
+  'WIN-008': 'needs-certificate',
+  'WIN-020': 'needs-update-key',
+}
 
 function summaryField(block, lang) {
   const pattern = lang === 'zh-TW' ? /'zh-TW':\s*'([^']*)'/ : new RegExp(`${lang}:\\s*'([^']*)'`)
@@ -27,16 +39,42 @@ function summaryField(block, lang) {
   return match?.[1] ?? ''
 }
 
-test('known issues data has 56 public items for 6d707e2', () => {
+function itemBlock(id) {
+  const start = data.indexOf(`id: '${id}'`)
+  assert.ok(start >= 0, `missing ${id}`)
+  const next = data.indexOf('\n  {\n    id:', start + 1)
+  return data.slice(start, next === -1 ? data.length : next)
+}
+
+test('known issues data has 56 public items for the current 4th-edition download', () => {
   assert.equal(ids.length, 56)
   assert.equal(new Set(ids).size, 56)
   assert.equal(summaries.length, 56)
   assert.match(data, /appliesTo: '6d707e2'/)
-  const itemsBlock = data.slice(data.indexOf('export const knownIssues:'))
   assert.equal([...itemsBlock.matchAll(/appliesTo: '6d707e2'/g)].length, 56)
   assert.doesNotMatch(data, /\btitle:/)
   assert.doesNotMatch(data, /\barea:/)
   assert.match(data, /fixedIn\?: string/)
+  assert.match(data, /openReason\?: KnownIssueOpenReason/)
+})
+
+test('49 items are fixed in the two batches and 7 remain open with public reasons', () => {
+  assert.equal([...itemsBlock.matchAll(/status: 'fixed'/g)].length, 49)
+  assert.equal([...itemsBlock.matchAll(/status: 'open'/g)].length, 7)
+  assert.equal([...itemsBlock.matchAll(/fixedIn: 'a948579'/g)].length, 31)
+  assert.equal([...itemsBlock.matchAll(/fixedIn: '0168b5d'/g)].length, 18)
+  for (const id of ids) {
+    const block = itemBlock(id)
+    if (openIds.includes(id)) {
+      assert.match(block, /status: 'open'/)
+      assert.match(block, new RegExp(`openReason: '${openReasons[id]}'`))
+      assert.doesNotMatch(block, /fixedIn:/)
+    } else {
+      assert.match(block, /status: 'fixed'/)
+      assert.match(block, /fixedIn: '(?:a948579|0168b5d)'/)
+      assert.doesNotMatch(block, /openReason:/)
+    }
+  }
 })
 
 test('every known issue has zh-TW, en, and ja public summaries', () => {
@@ -95,15 +133,13 @@ test('security, licensing, auth, and signing items stay generic', () => {
   }
 
   for (const [id, expected] of Object.entries(generic)) {
-    const start = data.indexOf(`id: '${id}'`)
-    assert.ok(start >= 0, `missing ${id}`)
-    const block = data.slice(start, data.indexOf('id: ', start + 1) === -1 ? data.length : data.indexOf('\n  {\n    id:', start + 1))
+    const block = itemBlock(id)
     assert.match(block, new RegExp(expected['zh-TW'].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
     assert.match(block, new RegExp(expected.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
     assert.match(block, new RegExp(expected.ja.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
   }
 
-  const ki001 = data.slice(data.indexOf("id: 'KI-001'"), data.indexOf("id: 'KI-002'"))
+  const ki001 = itemBlock('KI-001')
   assert.doesNotMatch(ki001, /unlimited|不限時|期限が付かない|到期/)
 })
 
@@ -113,19 +149,48 @@ test('known issues page, support, and downloads are wired in all 3 languages', (
   assert.match(download, /to="\/known-issues"/)
   assert.match(page, /fixedIn/)
   assert.match(page, /t\.knownIssues\.fixedIn/)
+  assert.match(page, /filterStatus/)
+  assert.match(page, /openReason/)
+  assert.match(page, /setStatus/)
   for (const token of [
     '已知問題',
     'Known Issues',
     '既知の問題',
-    '已知問題（56 項，持續更新中）',
-    'Known issues (56 items, still updating)',
-    '既知の問題（56 件、継続更新中）',
+    '已知問題：49 項已修正，7 項待處理',
+    'Known issues: 49 fixed, 7 still open',
+    '既知の問題：49 件修正済み、7 件未対応',
     '未修正',
     "statusOpen: 'Open'",
-    '已於 {version} 修正',
-    'Fixed in {version}',
-    '{version} で修正済み',
+    '已修正',
+    "statusFixed: 'Fixed'",
+    '修正済み',
+    '已於 V12.0 第 5 版修正 · {commit}',
+    'Fixed in V12.0 (5th Dev build) · {commit}',
+    'V12.0 第 5 版で修正済み · {commit}',
+    '設計如此',
+    'by design',
+    '仕様どおり',
+    '需要憑證',
+    'needs certificate',
+    '証明書が必要',
+    '需要更新金鑰',
+    'needs update key',
+    '更新キーが必要',
+    '模型限制',
+    'model limitation',
+    'モデルの制限',
+    '第 5 版',
+    '5th edition',
+    '第 5 版',
   ]) {
     assert.match(messages, new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
   }
+})
+
+test('download package card still describes the 4th edition until the 5th package is uploaded', () => {
+  assert.match(messages, /開發無限制版（第 4 版）/)
+  assert.match(messages, /Unrestricted Dev Build \(4th Edition\)/)
+  assert.match(messages, /開発向け無制限版（第 4 版）/)
+  assert.match(site, /downloadCommit:\s*'6d707e2'/)
+  assert.doesNotMatch(site, /0168b5d|a948579/)
 })

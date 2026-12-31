@@ -1,14 +1,17 @@
 import { useMemo, useState } from 'react'
 import {
   countKnownIssuesBySeverity,
+  countKnownIssuesByStatus,
   knownIssueCategories,
   knownIssueSeverities,
+  knownIssueStatuses,
   knownIssues,
   knownIssuesMeta,
   type KnownIssue,
   type KnownIssueCategory,
   type KnownIssueConfirmedOn,
   type KnownIssueSeverity,
+  type KnownIssueStatus,
 } from '../data/knownIssues'
 import { useLanguage } from '../i18n/LanguageContext'
 
@@ -21,13 +24,16 @@ export function KnownIssuesPage() {
   const [query, setQuery] = useState('')
   const [severity, setSeverity] = useState<KnownIssueSeverity | 'all'>('all')
   const [category, setCategory] = useState<KnownIssueCategory | 'all'>('all')
+  const [status, setStatus] = useState<KnownIssueStatus | 'all'>('all')
   const counts = countKnownIssuesBySeverity()
+  const statusCounts = countKnownIssuesByStatus()
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return knownIssues.filter((item) => {
       if (severity !== 'all' && item.severity !== severity) return false
       if (category !== 'all' && item.category !== category) return false
+      if (status !== 'all' && item.status !== status) return false
       if (!q) return true
       const hay = [
         item.id,
@@ -36,7 +42,9 @@ export function KnownIssuesPage() {
         item.category,
         t.knownIssues.category[item.category],
         item.status,
+        item.status === 'fixed' ? t.knownIssues.statusFixed : t.knownIssues.statusOpen,
         item.fixedIn ?? '',
+        item.openReason ? t.knownIssues.openReason[item.openReason] : '',
         t.knownIssues.confirmedOn[item.confirmedOn],
         item.public[lang],
         item.public['zh-TW'],
@@ -47,11 +55,11 @@ export function KnownIssuesPage() {
         .toLowerCase()
       return hay.includes(q)
     })
-  }, [category, lang, query, severity, t])
+  }, [category, lang, query, severity, status, t])
 
   function statusLabel(item: KnownIssue) {
     if (item.status === 'fixed' && item.fixedIn) {
-      return t.knownIssues.fixedIn.replace('{version}', item.fixedIn)
+      return t.knownIssues.fixedIn.replace('{commit}', item.fixedIn)
     }
     return t.knownIssues.statusOpen
   }
@@ -68,15 +76,45 @@ export function KnownIssuesPage() {
       <p className="muted">
         {t.knownIssues.appliesTo}: {knownIssuesMeta.edition} · {knownIssuesMeta.appliesTo} · {knownIssuesMeta.buildDate}
       </p>
+      <p className="muted">
+        {t.knownIssues.nextPackage}: {knownIssuesMeta.nextEdition}
+      </p>
 
       <section className="note known-issues-note">
         <p>{t.knownIssues.noteAccumulated}</p>
         <p>{t.knownIssues.noteFixes}</p>
+        <p>{t.knownIssues.noteOpen}</p>
         <p>{t.knownIssues.noteUntested}</p>
       </section>
 
       <section className="section">
         <h2>{t.knownIssues.summaryTitle}</h2>
+        <div className="status-bar" role="group" aria-label={t.knownIssues.summaryStatus}>
+          <button
+            type="button"
+            className={status === 'all' ? 'severity-stat active' : 'severity-stat'}
+            onClick={() => setStatus('all')}
+          >
+            <strong>{knownIssues.length}</strong>
+            <span>{t.knownIssues.all}</span>
+          </button>
+          <button
+            type="button"
+            className={status === 'open' ? 'severity-stat active' : 'severity-stat'}
+            onClick={() => setStatus('open')}
+          >
+            <strong>{statusCounts.open}</strong>
+            <span>{t.knownIssues.statusOpen}</span>
+          </button>
+          <button
+            type="button"
+            className={status === 'fixed' ? 'severity-stat active' : 'severity-stat'}
+            onClick={() => setStatus('fixed')}
+          >
+            <strong>{statusCounts.fixed}</strong>
+            <span>{t.knownIssues.statusFixed}</span>
+          </button>
+        </div>
         <div className="severity-bar" role="group" aria-label={t.knownIssues.summaryTitle}>
           <button
             type="button"
@@ -111,6 +149,21 @@ export function KnownIssuesPage() {
             aria-label={t.knownIssues.search}
           />
         </label>
+        <div className="chip-row" role="group" aria-label={t.knownIssues.filterStatus}>
+          <button type="button" className={status === 'all' ? 'chip active' : 'chip'} onClick={() => setStatus('all')}>
+            {t.knownIssues.all}
+          </button>
+          {knownIssueStatuses.map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={status === item ? 'chip active' : 'chip'}
+              onClick={() => setStatus(item)}
+            >
+              {item === 'fixed' ? t.knownIssues.statusFixed : t.knownIssues.statusOpen}
+            </button>
+          ))}
+        </div>
         <div className="chip-row" role="group" aria-label={t.knownIssues.filterSeverity}>
           <button type="button" className={severity === 'all' ? 'chip active' : 'chip'} onClick={() => setSeverity('all')}>
             {t.knownIssues.all}
@@ -174,9 +227,14 @@ export function KnownIssuesPage() {
                     <td>{t.knownIssues.category[item.category]}</td>
                     <td>{confirmedLabel(item.confirmedOn)}</td>
                     <td>
-                      <span className={item.status === 'fixed' ? 'status-badge fixed' : 'status-badge open'}>
-                        {statusLabel(item)}
-                      </span>
+                      <div className="status-cell">
+                        <span className={item.status === 'fixed' ? 'status-badge fixed' : 'status-badge open'}>
+                          {statusLabel(item)}
+                        </span>
+                        {item.status === 'open' && item.openReason ? (
+                          <span className="reason-badge">{t.knownIssues.openReason[item.openReason]}</span>
+                        ) : null}
+                      </div>
                     </td>
                     <td>{item.public[lang]}</td>
                   </tr>
@@ -195,10 +253,13 @@ export function KnownIssuesPage() {
                 <p className="muted">
                   {t.knownIssues.category[item.category]} · {confirmedLabel(item.confirmedOn)}
                 </p>
-                <p>
+                <p className="status-cell">
                   <span className={item.status === 'fixed' ? 'status-badge fixed' : 'status-badge open'}>
                     {statusLabel(item)}
                   </span>
+                  {item.status === 'open' && item.openReason ? (
+                    <span className="reason-badge">{t.knownIssues.openReason[item.openReason]}</span>
+                  ) : null}
                 </p>
                 <p>{item.public[lang]}</p>
               </article>

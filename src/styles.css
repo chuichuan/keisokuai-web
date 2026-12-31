@@ -212,6 +212,12 @@ td, th { overflow-wrap: anywhere; }
 .known-issues-note p { margin: 8px 0; }
 .known-issues-link-card h2 { margin-top: 0; }
 .known-issues-link-card .btn { margin-top: 8px; }
+.status-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
 .severity-bar {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -236,7 +242,7 @@ td, th { overflow-wrap: anywhere; }
 .severity-stat.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px rgba(46, 230, 197, 0.35); }
 .known-issues-toolbar .search { width: min(100%, 420px); }
 .known-issues-search { display: block; margin-bottom: 8px; }
-.severity-badge, .status-badge {
+.severity-badge, .status-badge, .reason-badge {
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
@@ -245,6 +251,16 @@ td, th { overflow-wrap: anywhere; }
   font-weight: 700;
   border: 1px solid var(--line);
   white-space: nowrap;
+}
+.status-cell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.reason-badge {
+  color: var(--muted);
+  background: rgba(147, 160, 184, 0.12);
 }
 .severity-critical { color: #041018; background: var(--danger); border-color: transparent; }
 .severity-high { color: #041018; background: var(--warn); border-color: transparent; }
@@ -276,7 +292,7 @@ td, th { overflow-wrap: anywhere; }
   .nav.open { display: flex; }
   .docs-layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; }
-  .severity-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .status-bar, .severity-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .known-issues-table { display: none; }
   .known-issues-cards { display: grid; gap: 12px; }
 }
