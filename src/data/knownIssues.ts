@@ -8,8 +8,8 @@ export const knownIssuesMeta = {
   appliesTo: '6d707e2',
   buildDate: '2026-12-27',
   updated: '2026-12-31',
-  nextEdition: 'V12.0 Unrestricted Dev Build 5th edition',
-  fixedEdition: 'V12.0 (5th Dev build)',
+  nextEdition: 'V12.0 Unrestricted Dev Build 6th edition',
+  fixedEdition: 'V12.0 (6th Dev build)',
 } as const
 
 export const knownIssueSeverities = ['Critical', 'High', 'Medium', 'Low'] as const
@@ -587,7 +587,7 @@ export const knownIssues: KnownIssue[] = [
       en: 'After the main app is closed, an internal media relay process may keep running.',
       ja: 'メインアプリを終了しても、内部の映像中継プロセスが残ることがあります。',
     },
-    fixedIn: 'a948579',
+    fixedIn: '91af2e6',
   },
   {
     id: 'WIN-003',
@@ -601,7 +601,7 @@ export const knownIssues: KnownIssue[] = [
       en: 'After a restart, a USB camera may take tens of seconds to resume.',
       ja: '再起動後、USBカメラの映像復帰まで数十秒かかることがあります。',
     },
-    fixedIn: 'a948579',
+    fixedIn: '91af2e6',
   },
   {
     id: 'WIN-004',
@@ -629,7 +629,7 @@ export const knownIssues: KnownIssue[] = [
       en: 'When a camera source drops, the last good reading can remain shown and no offline alarm is raised.',
       ja: '映像ソースが切れても直前の正常値が表示されたままになり、オフライン警報が出ないことがあります。',
     },
-    fixedIn: '0168b5d',
+    fixedIn: '91af2e6',
   },
   {
     id: 'WIN-006',
@@ -727,7 +727,7 @@ export const knownIssues: KnownIssue[] = [
       en: 'Some live-view formats fail for a USB camera, while MJPEG still works.',
       ja: 'USBカメラでは一部のライブ表示形式が再生できず、MJPEGでは表示できます。',
     },
-    fixedIn: 'a948579',
+    fixedIn: '91af2e6',
   },
   {
     id: 'WIN-013',
@@ -741,7 +741,7 @@ export const knownIssues: KnownIssue[] = [
       en: 'English and Japanese screens still show the Chinese time marker.',
       ja: '英語・日本語画面でも時刻に中国語の表記が残ります。',
     },
-    fixedIn: 'a948579',
+    fixedIn: '91af2e6',
   },
   {
     id: 'WIN-014',
@@ -755,7 +755,7 @@ export const knownIssues: KnownIssue[] = [
       en: 'Starting the app again while it is already running can leave an extra idle process.',
       ja: 'すでに起動中に再度起動すると、動作しないプロセスが残ることがあります。',
     },
-    fixedIn: 'a948579',
+    fixedIn: '91af2e6',
   },
   {
     id: 'WIN-015',

@@ -61,8 +61,9 @@ test('known issues data has 56 public items for the current 4th-edition download
 test('49 items are fixed in the two batches and 7 remain open with public reasons', () => {
   assert.equal([...itemsBlock.matchAll(/status: 'fixed'/g)].length, 49)
   assert.equal([...itemsBlock.matchAll(/status: 'open'/g)].length, 7)
-  assert.equal([...itemsBlock.matchAll(/fixedIn: 'a948579'/g)].length, 31)
-  assert.equal([...itemsBlock.matchAll(/fixedIn: '0168b5d'/g)].length, 18)
+  assert.equal([...itemsBlock.matchAll(/fixedIn: 'a948579'/g)].length, 26)
+  assert.equal([...itemsBlock.matchAll(/fixedIn: '0168b5d'/g)].length, 17)
+  assert.equal([...itemsBlock.matchAll(/fixedIn: '91af2e6'/g)].length, 6)
   for (const id of ids) {
     const block = itemBlock(id)
     if (openIds.includes(id)) {
@@ -71,7 +72,7 @@ test('49 items are fixed in the two batches and 7 remain open with public reason
       assert.doesNotMatch(block, /fixedIn:/)
     } else {
       assert.match(block, /status: 'fixed'/)
-      assert.match(block, /fixedIn: '(?:a948579|0168b5d)'/)
+      assert.match(block, /fixedIn: '(?:a948579|0168b5d|91af2e6)'/)
       assert.doesNotMatch(block, /openReason:/)
     }
   }
