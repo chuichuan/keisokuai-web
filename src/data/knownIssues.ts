@@ -8,6 +8,8 @@ export const knownIssuesMeta = {
   appliesTo: '6d707e2',
   buildDate: '2026-12-27',
   updated: '2026-12-31',
+  nextEdition: 'V12.0 Unrestricted Dev Build 5th edition',
+  fixedEdition: 'V12.0 (5th Dev build)',
 } as const
 
 export const knownIssueSeverities = ['Critical', 'High', 'Medium', 'Low'] as const
@@ -26,8 +28,17 @@ export const knownIssueCategories = [
 ] as const
 export type KnownIssueCategory = (typeof knownIssueCategories)[number]
 
-export type KnownIssueStatus = 'open' | 'fixed'
+export const knownIssueStatuses = ['open', 'fixed'] as const
+export type KnownIssueStatus = (typeof knownIssueStatuses)[number]
 export type KnownIssueConfirmedOn = 'vm' | 'windows-real' | 'both'
+
+export const knownIssueOpenReasons = [
+  'by-design',
+  'needs-certificate',
+  'needs-update-key',
+  'model-limitation',
+] as const
+export type KnownIssueOpenReason = (typeof knownIssueOpenReasons)[number]
 
 export type KnownIssuePublicSummary = Record<SiteLanguage, string>
 
@@ -39,8 +50,10 @@ export type KnownIssue = {
   confirmedOn: KnownIssueConfirmedOn
   appliesTo: typeof knownIssuesMeta.appliesTo
   public: KnownIssuePublicSummary
-  /** Set together with status: 'fixed' so the UI can show a Fixed in vX badge. */
+  /** Short commit of the fix batch. Set together with status: 'fixed'. */
   fixedIn?: string
+  /** Public reason category for items that remain open. */
+  openReason?: KnownIssueOpenReason
 }
 
 export const knownIssues: KnownIssue[] = [
@@ -48,7 +61,7 @@ export const knownIssues: KnownIssue[] = [
     id: 'KI-001',
     severity: 'Critical',
     category: 'Packaging',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -56,12 +69,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'A licensing-related robustness improvement is planned.',
       ja: 'ライセンス関連の堅牢性向上を予定しています。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'KI-002',
     severity: 'High',
     category: 'Docs',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -69,12 +83,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'Some manuals and labels still show the previous major version.',
       ja: '一部の説明と表示がまだ前のメジャーバージョンのままです。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'KI-003',
     severity: 'High',
     category: 'UX',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -82,12 +97,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'A licensing-related robustness improvement is planned.',
       ja: 'ライセンス関連の堅牢性向上を予定しています。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'KI-004',
     severity: 'High',
     category: 'Not testable',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'both',
     appliesTo: '6d707e2',
     public: {
@@ -95,12 +111,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'Text and barcode reading need the packaged models and barcode component.',
       ja: 'モデルやバーコード部品が無いと、文字・バーコードは読めません。',
     },
+    fixedIn: '0168b5d',
   },
   {
     id: 'KI-005',
     severity: 'High',
     category: 'Docs',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -108,12 +125,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'The user manual does not yet fully describe the V12 screens and detectors.',
       ja: '取扱説明が V12 の新しい画面と判定項目をまだ十分に書いていません。',
     },
+    fixedIn: '0168b5d',
   },
   {
     id: 'KI-006',
     severity: 'High',
     category: 'UX',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'both',
     appliesTo: '6d707e2',
     public: {
@@ -121,12 +139,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'Online update is unavailable unless the desktop launcher is used.',
       ja: 'デスクトップ起動でない場合、オンライン更新は使えません。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'KI-007',
     severity: 'High',
     category: 'i18n',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -134,12 +153,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'The archive screen is not fully translated and may be hard to find.',
       ja: '保存とアーカイブ画面の多言語化が未完了で、通常メニューから辿れないことがあります。',
     },
+    fixedIn: '0168b5d',
   },
   {
     id: 'KI-008',
     severity: 'High',
     category: 'Test gap',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -147,12 +167,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'There is no checked-in continuous build pipeline.',
       ja: '継続的な自動ビルド検査がリポジトリにありません。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'KI-009',
     severity: 'Medium',
     category: 'Bug',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -160,12 +181,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'Creating a detector through the API may default the confidence threshold too low.',
       ja: 'API で判定項目を追加すると、信頼度の初期値が低すぎることがあります。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'KI-010',
     severity: 'Medium',
     category: 'UX',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -173,12 +195,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'The dashboard shows a rule hint that does not match the current layout.',
       ja: '監視ボードでルールが無いときの案内文が、今の画面配置と合っていません。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'KI-011',
     severity: 'Medium',
     category: 'UX',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'both',
     appliesTo: '6d707e2',
     public: {
@@ -186,12 +209,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'The setup wizard may list USB camera numbers even when none are connected.',
       ja: 'カメラが無くても、設定ウィザードに USB 番号が出ることがあります。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'KI-012',
     severity: 'Medium',
     category: 'UX',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -199,12 +223,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'A sign-in related robustness item is planned.',
       ja: 'ログイン関連の堅牢性向上を予定しています。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'KI-013',
     severity: 'Medium',
     category: 'i18n',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -212,12 +237,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'Some audit actions still appear as internal codes.',
       ja: '監査一覧の一部操作が内部コードのまま表示されます。',
     },
+    fixedIn: '0168b5d',
   },
   {
     id: 'KI-014',
     severity: 'Medium',
     category: 'Bug',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -225,12 +251,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'Enabling acceleration for one camera can return a status that looks unchanged.',
       ja: '1 台だけ加速を有効にすると、応答が見かけ上変わらないことがあります。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'KI-015',
     severity: 'Medium',
     category: 'UX',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -238,12 +265,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'Some system labels stay in English codes, and language switching can briefly mix languages.',
       ja: 'システム画面の一部名称が英語コードのままで、言語切替直後に混在することがあります。',
     },
+    fixedIn: '0168b5d',
   },
   {
     id: 'KI-016',
     severity: 'Medium',
     category: 'Docs',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -251,12 +279,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'The developer guide version label is outdated.',
       ja: '開発者向け説明のバージョン表記が古いままです。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'KI-017',
     severity: 'Medium',
     category: 'Packaging',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -264,12 +293,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'The acceleration panel contains a fixed brand line that white-label builds may need to change.',
       ja: '加速機能の表示に固定のブランド文言があり、ホワイトラベル向けでは変更が必要です。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'KI-018',
     severity: 'Medium',
     category: 'Packaging',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -277,12 +307,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'Training scripts remain in the source package and are not used by a normal installation.',
       ja: '通常インストールには使わない学習用スクリプトが配布物に残っています。',
     },
+    fixedIn: '0168b5d',
   },
   {
     id: 'KI-019',
     severity: 'Medium',
     category: 'Security',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -290,12 +321,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'A security hardening item is planned.',
       ja: 'セキュリティ強化項目を予定しています。',
     },
+    fixedIn: '0168b5d',
   },
   {
     id: 'KI-020',
     severity: 'Medium',
     category: 'Security',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -303,6 +335,7 @@ export const knownIssues: KnownIssue[] = [
       en: 'A security hardening item is planned.',
       ja: 'セキュリティ強化項目を予定しています。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'KI-021',
@@ -316,12 +349,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'A security hardening item is planned.',
       ja: 'セキュリティ強化項目を予定しています。',
     },
+    openReason: 'by-design',
   },
   {
     id: 'KI-022',
     severity: 'Medium',
     category: 'Test gap',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -329,12 +363,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'Some modules have thin automated tests and still need on-site checks.',
       ja: '一部モジュールは自動試験が薄く、現場確認が必要です。',
     },
+    fixedIn: '0168b5d',
   },
   {
     id: 'KI-023',
     severity: 'Medium',
     category: 'UX',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -342,12 +377,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'Putting many detectors on one area can make the live view look failed and hard to read.',
       ja: '1 つの範囲に判定を多く載せると、画面が不合格だらけで読みにくくなります。',
     },
+    fixedIn: '0168b5d',
   },
   {
     id: 'KI-024',
     severity: 'Medium',
     category: 'Docs',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -355,12 +391,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'There is no one-click backup button; copy the data folder as the manual describes.',
       ja: '画面上のワンクリックバックアップは無く、説明どおりデータフォルダをコピーしてください。',
     },
+    fixedIn: '0168b5d',
   },
   {
     id: 'KI-025',
     severity: 'Low',
     category: 'UX',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'both',
     appliesTo: '6d707e2',
     public: {
@@ -368,12 +405,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'Unofficial builds may show the version as dev.',
       ja: '正式配布以外のビルドでは、バージョンが dev と出ることがあります。',
     },
+    fixedIn: '0168b5d',
   },
   {
     id: 'KI-026',
     severity: 'Low',
     category: 'Performance',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'both',
     appliesTo: '6d707e2',
     public: {
@@ -381,12 +419,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'A development build may use the slower built-in acceleration fallback.',
       ja: '開発ビルドでは、より遅い内蔵の加速処理になることがあります。',
     },
+    fixedIn: '0168b5d',
   },
   {
     id: 'KI-027',
     severity: 'Low',
     category: 'Docs',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -394,12 +433,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'History queries must name which detector to read.',
       ja: '履歴の問い合わせでは、どの判定項目かを指定する必要があります。',
     },
+    fixedIn: '0168b5d',
   },
   {
     id: 'KI-028',
     severity: 'Low',
     category: 'Test gap',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -407,6 +447,7 @@ export const knownIssues: KnownIssue[] = [
       en: 'Static analysis still reports cleanup items.',
       ja: '静的解析に、まだ整理すべき項目があります。',
     },
+    fixedIn: '0168b5d',
   },
   {
     id: 'KI-029',
@@ -420,12 +461,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'Some cluster status queries return “not enabled” on a standalone host.',
       ja: 'クラスタ未使用のときは、一部の状態問い合わせが「未使用」になります。',
     },
+    openReason: 'by-design',
   },
   {
     id: 'KI-030',
     severity: 'Low',
     category: 'i18n',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -433,6 +475,7 @@ export const knownIssues: KnownIssue[] = [
       en: 'Plugin setting labels should be re-checked on screen for leftover untranslated text.',
       ja: '部品設定の項目名に未翻訳が残っていないか、画面での再確認が必要です。',
     },
+    fixedIn: '0168b5d',
   },
   {
     id: 'KI-031',
@@ -446,12 +489,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'A licensing-related robustness improvement is planned.',
       ja: 'ライセンス関連の堅牢性向上を予定しています。',
     },
+    openReason: 'by-design',
   },
   {
     id: 'KI-032',
     severity: 'Low',
     category: 'Docs',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -459,6 +503,7 @@ export const knownIssues: KnownIssue[] = [
       en: 'Some build notes still use the old product line wording.',
       ja: '一部のビルド手順が古い呼び方のままです。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'KI-033',
@@ -472,12 +517,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'A security hardening item is planned.',
       ja: 'セキュリティ強化項目を予定しています。',
     },
+    openReason: 'by-design',
   },
   {
     id: 'KI-034',
     severity: 'Low',
     category: 'Test gap',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -485,12 +531,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'UI automation is incomplete; important clicks still need a browser re-check.',
       ja: '画面の自動試験はまだ十分でなく、重要な操作はブラウザでの再確認が必要です。',
     },
+    fixedIn: '0168b5d',
   },
   {
     id: 'KI-035',
     severity: 'Low',
     category: 'UX',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -498,12 +545,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'On a narrow phone-width screen, top tabs become icons and are harder to recognize.',
       ja: '狭い画面では上部タブがアイコンになり、分かりにくくなります。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'KI-036',
     severity: 'Low',
     category: 'Docs',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'vm',
     appliesTo: '6d707e2',
     public: {
@@ -511,12 +559,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'Internal structure still has recorded cleanup items that are not finished.',
       ja: '内部構造には、記録済みで未完了の整理項目が残っています。',
     },
+    fixedIn: '0168b5d',
   },
   {
     id: 'WIN-001',
     severity: 'High',
     category: 'Bug',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'windows-real',
     appliesTo: '6d707e2',
     public: {
@@ -524,12 +573,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'The USB camera list can show a name or index that does not match the camera actually opened.',
       ja: 'USBカメラ一覧の名前や番号が、実際に開かれるカメラと一致しない場合があります。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'WIN-002',
     severity: 'High',
     category: 'Bug',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'windows-real',
     appliesTo: '6d707e2',
     public: {
@@ -537,12 +587,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'After the main app is closed, an internal media relay process may keep running.',
       ja: 'メインアプリを終了しても、内部の映像中継プロセスが残ることがあります。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'WIN-003',
     severity: 'Medium',
     category: 'Bug',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'windows-real',
     appliesTo: '6d707e2',
     public: {
@@ -550,6 +601,7 @@ export const knownIssues: KnownIssue[] = [
       en: 'After a restart, a USB camera may take tens of seconds to resume.',
       ja: '再起動後、USBカメラの映像復帰まで数十秒かかることがあります。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'WIN-004',
@@ -563,12 +615,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'Traditional Chinese text recognition misread a test image and dropped the following number.',
       ja: '繁体字中国語の文字認識で、テスト画像の誤読と後続数字の欠落がありました。',
     },
+    openReason: 'model-limitation',
   },
   {
     id: 'WIN-005',
     severity: 'Medium',
     category: 'Bug',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'windows-real',
     appliesTo: '6d707e2',
     public: {
@@ -576,12 +629,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'When a camera source drops, the last good reading can remain shown and no offline alarm is raised.',
       ja: '映像ソースが切れても直前の正常値が表示されたままになり、オフライン警報が出ないことがあります。',
     },
+    fixedIn: '0168b5d',
   },
   {
     id: 'WIN-006',
     severity: 'Medium',
     category: 'Bug',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'windows-real',
     appliesTo: '6d707e2',
     public: {
@@ -589,12 +643,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'A failing FTP output can still be shown as healthy.',
       ja: 'FTP出力が失敗していても、状態表示が正常のままになることがあります。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'WIN-007',
     severity: 'Medium',
     category: 'Bug',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'windows-real',
     appliesTo: '6d707e2',
     public: {
@@ -602,6 +657,7 @@ export const knownIssues: KnownIssue[] = [
       en: 'Missing required fields on external values return a server error instead of a validation error.',
       ja: '外部数値の必須項目が欠けていると、入力エラーではなくサーバーエラーが返ります。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'WIN-008',
@@ -615,12 +671,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'A security hardening item is planned.',
       ja: 'セキュリティ強化項目を予定しています。',
     },
+    openReason: 'needs-certificate',
   },
   {
     id: 'WIN-009',
     severity: 'Low',
     category: 'Bug',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'windows-real',
     appliesTo: '6d707e2',
     public: {
@@ -628,12 +685,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'An invalid RTSP URL can be saved as a camera and then keeps reconnecting.',
       ja: '不正なRTSP URLでもカメラとして保存され、その後再接続を繰り返します。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'WIN-010',
     severity: 'Low',
     category: 'Bug',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'windows-real',
     appliesTo: '6d707e2',
     public: {
@@ -641,12 +699,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'File export can be saved to a missing drive without showing a failure.',
       ja: '存在しないドライブをファイル出力先にしても、失敗として表示されません。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'WIN-011',
     severity: 'Low',
     category: 'UX',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'windows-real',
     appliesTo: '6d707e2',
     public: {
@@ -654,12 +713,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'Choosing an unsupported recognition engine returns an internal database constraint message.',
       ja: '未対応の認識エンジンを指定すると、内部のデータベース制約メッセージがそのまま返ります。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'WIN-012',
     severity: 'Medium',
     category: 'Bug',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'windows-real',
     appliesTo: '6d707e2',
     public: {
@@ -667,12 +727,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'Some live-view formats fail for a USB camera, while MJPEG still works.',
       ja: 'USBカメラでは一部のライブ表示形式が再生できず、MJPEGでは表示できます。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'WIN-013',
     severity: 'Low',
     category: 'i18n',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'windows-real',
     appliesTo: '6d707e2',
     public: {
@@ -680,12 +741,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'English and Japanese screens still show the Chinese time marker.',
       ja: '英語・日本語画面でも時刻に中国語の表記が残ります。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'WIN-014',
     severity: 'Low',
     category: 'Bug',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'windows-real',
     appliesTo: '6d707e2',
     public: {
@@ -693,12 +755,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'Starting the app again while it is already running can leave an extra idle process.',
       ja: 'すでに起動中に再度起動すると、動作しないプロセスが残ることがあります。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'WIN-015',
     severity: 'Low',
     category: 'UX',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'windows-real',
     appliesTo: '6d707e2',
     public: {
@@ -706,12 +769,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'The engine restarts automatically after it is killed, but the log calls it a native crash.',
       ja: 'エンジンを強制終了すると自動で再起動しますが、ログにはネイティブクラッシュと記録されます。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'WIN-016',
     severity: 'Low',
     category: 'Bug',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'windows-real',
     appliesTo: '6d707e2',
     public: {
@@ -719,12 +783,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'The OPC UA output writes repeated warnings when it starts.',
       ja: 'OPC UA出力の起動時に同じ警告が繰り返し記録されます。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'WIN-017',
     severity: 'Low',
     category: 'Bug',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'windows-real',
     appliesTo: '6d707e2',
     public: {
@@ -732,12 +797,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'The environment check can misreport model or inference-runtime status depending on where it is run.',
       ja: '環境チェックは実行場所によって、モデルや推論ランタイムの状態を誤って表示することがあります。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'WIN-018',
     severity: 'Low',
     category: 'Packaging',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'windows-real',
     appliesTo: '6d707e2',
     public: {
@@ -745,12 +811,13 @@ export const knownIssues: KnownIssue[] = [
       en: 'Reinstalling or upgrading can leave duplicate firewall allow rules.',
       ja: '再インストールやアップグレード後、ファイアウォールに重複した許可ルールが残ることがあります。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'WIN-019',
     severity: 'Low',
     category: 'Performance',
-    status: 'open',
+    status: 'fixed',
     confirmedOn: 'windows-real',
     appliesTo: '6d707e2',
     public: {
@@ -758,6 +825,7 @@ export const knownIssues: KnownIssue[] = [
       en: 'Listing local cameras can occasionally take several seconds.',
       ja: 'ローカルカメラ一覧の取得に、まれに数秒かかることがあります。',
     },
+    fixedIn: 'a948579',
   },
   {
     id: 'WIN-020',
@@ -771,6 +839,7 @@ export const knownIssues: KnownIssue[] = [
       en: 'This development build cannot use online update; use the installer.',
       ja: 'この開発版ではオンライン更新を使えず、インストーラーでの更新が必要です。',
     },
+    openReason: 'needs-update-key',
   },
 ]
 
@@ -782,4 +851,11 @@ export function countKnownIssuesBySeverity(items: KnownIssue[] = knownIssues) {
     },
     { Critical: 0, High: 0, Medium: 0, Low: 0 } as Record<KnownIssueSeverity, number>,
   )
+}
+
+export function countKnownIssuesByStatus(items: KnownIssue[] = knownIssues) {
+  return {
+    open: items.filter((item) => item.status === 'open').length,
+    fixed: items.filter((item) => item.status === 'fixed').length,
+  }
 }

@@ -23,9 +23,9 @@ The workflow builds the site and publishes `dist/` with `actions/configure-pages
 
 ## Known issues
 
-Public Known Issues for the current V12.0 Unrestricted Dev Build (4th Edition, commit `6d707e2`, 2026-12-27) live in `src/data/knownIssues.ts`. Keep only public-safe fields: `id`, `severity`, `category`, `status`, `confirmedOn`, `appliesTo`, localized `public` summaries, and optional `fixedIn`. Do not add internal titles, source paths, reproduction steps, or contact addresses.
+Public Known Issues for the current V12.0 Unrestricted Dev Build (4th Edition, commit `6d707e2`, 2026-12-27) live in `src/data/knownIssues.ts`. Keep only public-safe fields: `id`, `severity`, `category`, `status`, `confirmedOn`, `appliesTo`, localized `public` summaries, optional `fixedIn`, and optional `openReason`. Do not add internal titles, source paths, reproduction steps, or contact addresses.
 
-To mark an item fixed in a later release, set `status: 'fixed'` and `fixedIn` to the release label (for example `v12.0.1`). The Known Issues page then shows a **Fixed in vX** badge.
+Keep Security and licensing summaries generic. After the two fix batches, 49 items are `status: 'fixed'` with `fixedIn` set to `a948579` or `0168b5d`. Those fixes ship in the next Dev package (5th edition). The Known Issues page shows a **Fixed in V12.0 (5th Dev build)** badge with the short commit. Seven items remain open and list a public reason category: by design, needs certificate, needs update key, or model limitation.
 
 ## Support email
 
