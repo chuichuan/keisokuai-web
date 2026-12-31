@@ -8,8 +8,8 @@ export const knownIssuesMeta = {
   appliesTo: '6d707e2',
   buildDate: '2026-12-27',
   updated: '2026-12-31',
-  nextEdition: 'V12.0 Unrestricted Dev Build 6th edition',
-  fixedEdition: 'V12.0 (6th Dev build)',
+  nextEdition: 'V12.0 Unrestricted Dev Build 7th edition',
+  fixedEdition: 'V12.0 (7th Dev build)',
 } as const
 
 export const knownIssueSeverities = ['Critical', 'High', 'Medium', 'Low'] as const
@@ -587,7 +587,7 @@ export const knownIssues: KnownIssue[] = [
       en: 'After the main app is closed, an internal media relay process may keep running.',
       ja: 'メインアプリを終了しても、内部の映像中継プロセスが残ることがあります。',
     },
-    fixedIn: '91af2e6',
+    fixedIn: '5851ca0',
   },
   {
     id: 'WIN-003',
@@ -727,7 +727,7 @@ export const knownIssues: KnownIssue[] = [
       en: 'Some live-view formats fail for a USB camera, while MJPEG still works.',
       ja: 'USBカメラでは一部のライブ表示形式が再生できず、MJPEGでは表示できます。',
     },
-    fixedIn: '91af2e6',
+    fixedIn: '5851ca0',
   },
   {
     id: 'WIN-013',
